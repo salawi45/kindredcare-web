@@ -1,11 +1,11 @@
-import { ChevronRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { listFacilities, type Facility } from '@/api/facilities'
 import { FailureNotice } from '@/components/FailureNotice'
 import { Loading } from '@/components/Loading'
 import { PageHeading } from '@/components/PageHeading'
+import { RowLink } from '@/components/RowLink'
+import { Tag } from '@/components/Tag'
 import { buttonVariants } from '@/components/ui/button'
-import { InactiveLabel } from '@/features/facilities/InactiveLabel'
 import { useLoad } from '@/hooks/useLoad'
 import { useSession } from '@/hooks/useSession'
 
@@ -39,27 +39,14 @@ function LocationList({ facilities }: { facilities: Facility[] }) {
     <ul className="space-y-3">
       {facilities.map((facility) => (
         <li key={facility.id}>
-          <Link
+          <RowLink
             to={`/locations/${facility.id}`}
-            className="flex min-h-touch items-center gap-4 rounded-lg border border-input bg-card px-5 py-4 hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <span className="flex min-w-0 flex-1 flex-col items-start gap-x-4 gap-y-2 md:flex-row md:items-center md:justify-between">
-              <span className="min-w-0">
-                <span className="block text-lg font-semibold wrap-anywhere">
-                  {facility.name}
-                </span>{' '}
-                <span className="block text-muted-foreground">
-                  {facility.licensedBeds} licensed{' '}
-                  {facility.licensedBeds === 1 ? 'bed' : 'beds'}
-                </span>
-              </span>{' '}
-              {!facility.active && <InactiveLabel />}
-            </span>
-            <ChevronRightIcon
-              aria-hidden
-              className="size-6 shrink-0 text-muted-foreground"
-            />
-          </Link>
+            title={facility.name}
+            detail={`${facility.licensedBeds} licensed ${
+              facility.licensedBeds === 1 ? 'bed' : 'beds'
+            }`}
+            tags={!facility.active && <Tag>Inactive</Tag>}
+          />
         </li>
       ))}
     </ul>

@@ -5,25 +5,35 @@ interface ControlProps {
   id: string
   'aria-invalid'?: true
   'aria-describedby'?: string
+  'aria-labelledby'?: string
 }
 
 interface FormFieldProps {
   label: string
   hint?: string
   error?: string
+  /** For several controls that answer one question, such as radio cards. */
+  group?: boolean
   /** Renders the input, with the attributes that tie it to its label, hint and error. */
   children: (control: ControlProps) => ReactNode
 }
 
-export function FormField({ label, hint, error, children }: FormFieldProps) {
+export function FormField({ label, hint, error, group = false, children }: FormFieldProps) {
   const id = useId()
+  const labelId = `${id}-label`
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
   const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(' ')
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      {group ? (
+        <p id={labelId} className="font-medium">
+          {label}
+        </p>
+      ) : (
+        <Label htmlFor={id}>{label}</Label>
+      )}
       {hint && (
         <p id={hintId} className="text-muted-foreground">
           {hint}
@@ -33,6 +43,7 @@ export function FormField({ label, hint, error, children }: FormFieldProps) {
         id,
         'aria-invalid': error ? true : undefined,
         'aria-describedby': describedBy || undefined,
+        'aria-labelledby': group ? labelId : undefined,
       })}
       {error && (
         <p id={errorId} className="font-medium text-destructive">

@@ -178,6 +178,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff-members/{id}/facility-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that a person is assigned to a location, from a first day and optionally to a last day. Administrators only. */
+        post: operations["createFacilityAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff-members/{id}/facility-assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the dates a person is assigned to a location, or void an assignment entered by error. The location cannot change: void it and add another. Administrators only. Only what differs is changed. */
+        patch: operations["updateFacilityAssignment"];
+        trace?: never;
+    };
     "/api/positions": {
         parameters: {
             query?: never;
@@ -220,7 +254,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Everyone, active and separated, sorted by last name, first name and id. Administrators only. */
+        /** Everyone, active and separated, sorted by last name, first name and id. With facilityId, from and to: only the people assigned to that location on at least one day of the period. Administrators only. */
         get: operations["listStaffMembers"];
         put?: never;
         /** Register a person, active. A rehire is a new record. Administrators only. */
@@ -324,6 +358,44 @@ export interface components {
             /** Format: password */
             temporaryPassword: string;
         };
+        CreateFacilityAssignmentRequest: {
+            /**
+             * Format: uuid
+             * @description An active location.
+             * @example 01900000-0000-7000-8000-000000000000
+             */
+            facilityId: string;
+            /**
+             * Format: date
+             * @description First day assigned, included. YYYY-MM-DD, not before the hire date, at most one year from today, and not after the separation date of someone who left.
+             * @example 2026-12-14
+             */
+            startedOn: string;
+            /**
+             * @description Optional. Last day assigned, included. YYYY-MM-DD, not before the first day, at most one year from today, and not after the separation date of someone who left. Blank means no end is recorded.
+             * @example 2026-12-31
+             */
+            endedOn?: string | null;
+        };
+        /** @description Any of the fields, at least one. A field that is missing or null is left unchanged. */
+        UpdateFacilityAssignmentRequest: {
+            /**
+             * Format: date
+             * @description First day assigned, included. YYYY-MM-DD, with the same limits as when adding.
+             * @example 2026-12-14
+             */
+            startedOn?: string | null;
+            /**
+             * @description Last day assigned, included. YYYY-MM-DD, with the same limits as when adding. A blank value clears it: no end is recorded.
+             * @example 2026-12-31
+             */
+            endedOn?: string | null;
+            /**
+             * @description true voids an assignment entered by error: it disappears from every answer and frees its days. Only true is accepted, and it cannot be undone.
+             * @example true
+             */
+            voided?: boolean | null;
+        };
         CreatePositionRequest: {
             /** @example Synthetic Position 1 */
             name: string;
@@ -334,6 +406,23 @@ export interface components {
             name?: string | null;
             /** @description false deactivates the position, true reactivates it. */
             active?: boolean | null;
+        };
+        ListStaffMembersQuery: {
+            /**
+             * Format: uuid
+             * @description Only people assigned to this location, active or not, on at least one day of the period. Needs from and to. An unknown location gives an empty list.
+             */
+            facilityId?: string | null;
+            /**
+             * Format: date
+             * @description First day of the period, included. YYYY-MM-DD. Needs facilityId and to.
+             */
+            from?: string | null;
+            /**
+             * Format: date
+             * @description Last day of the period, included. YYYY-MM-DD, not before from. Needs facilityId and from.
+             */
+            to?: string | null;
         };
         CreateStaffMemberRequest: {
             /** @example Synthetic */
@@ -473,19 +562,32 @@ export interface components {
              */
             createdAt: string;
         };
-        PositionResponse: {
+        AssignedFacilityResponse: {
             /** Format: uuid */
             id: string;
-            /** @example Synthetic Position 1 */
+            /** @example Synthetic House 1 */
             name: string;
-            /** @description Inactive positions stay listed. */
+            /** @description An inactive location keeps the assignments it has. */
             active: boolean;
+        };
+        FacilityAssignmentResponse: {
+            /** Format: uuid */
+            id: string;
+            facility: components["schemas"]["AssignedFacilityResponse"];
             /**
-             * Format: date-time
-             * @description RFC 3339, UTC.
-             * @example 2026-12-14T09:30:00Z
+             * Format: date
+             * @description First day assigned, included, as recorded.
+             * @example 2026-12-14
              */
-            createdAt: string;
+            startedOn: string;
+            /**
+             * Format: date
+             * @description Last day assigned, included, as recorded. null when no end is recorded: still assigned, or, for someone who left, assigned until they left.
+             * @example 2026-12-31
+             */
+            endedOn: string | null;
+            /** @description Whether the person is assigned today, on the calendar of the location's time zone. Never true outside their employment. */
+            current: boolean;
         };
         StaffMemberResponse: {
             /** Format: uuid */
@@ -525,6 +627,22 @@ export interface components {
              * @description The linked login account, active or not; null when there is none.
              */
             accountId: string | null;
+            /**
+             * Format: date-time
+             * @description RFC 3339, UTC.
+             * @example 2026-12-14T09:30:00Z
+             */
+            createdAt: string;
+            /** @description The locations this person is, was or will be assigned to, sorted by first day. Voided ones are left out. */
+            facilityAssignments: components["schemas"]["FacilityAssignmentResponse"][];
+        };
+        PositionResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Synthetic Position 1 */
+            name: string;
+            /** @description Inactive positions stay listed. */
+            active: boolean;
             /**
              * Format: date-time
              * @description RFC 3339, UTC.
@@ -1197,6 +1315,149 @@ export interface operations {
             };
         };
     };
+    createFacilityAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFacilityAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description The staff record with the new assignment. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No staff member with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, an unknown or inactive location, or the person is already assigned to this location on some of these days. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    updateFacilityAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFacilityAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description The staff record after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description This person has no assignment with this id, or it is voided. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, no field sent, or the person is already assigned to this location on some of these days. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
     listPositions: {
         parameters: {
             query?: never;
@@ -1368,14 +1629,21 @@ export interface operations {
     };
     listStaffMembers: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Only people assigned to this location, active or not, on at least one day of the period. Needs from and to. An unknown location gives an empty list. */
+                facilityId?: string | null;
+                /** @description First day of the period, included. YYYY-MM-DD. Needs facilityId and to. */
+                from?: string | null;
+                /** @description Last day of the period, included. YYYY-MM-DD, not before from. Needs facilityId and from. */
+                to?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description All staff records. */
+            /** @description The staff records, each person once. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1400,6 +1668,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Only some of facilityId, from and to were sent, or one is not valid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
         };

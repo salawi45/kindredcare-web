@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { vi } from 'vitest'
+import { expect, vi } from 'vitest'
 import App from '@/App'
 
 /** Opens the whole app at an address, as a person would. */
@@ -37,6 +37,24 @@ export async function signIn(
   await user.type(await page.findByLabelText('Email'), email)
   await user.type(page.getByLabelText('Password'), 'synthetic password 1')
   await user.click(page.getByRole('button', { name: 'Sign in' }))
+}
+
+/** Tabs to a control, checking that each one on the way has a name. */
+export async function tabTo(user: User, name: string) {
+  for (let presses = 0; presses < 40; presses++) {
+    await user.tab()
+    const control = document.activeElement as HTMLElement
+    if (control === document.body) continue
+    expect(control).toHaveAccessibleName()
+    const found = [
+      ...screen.queryAllByRole('button', { name }),
+      ...screen.queryAllByRole('link', { name }),
+      ...screen.queryAllByRole('radio', { name }),
+      ...screen.queryAllByLabelText(name),
+    ]
+    if (found.includes(control)) return
+  }
+  throw new Error(`The keyboard cannot reach ${name}.`)
 }
 
 /** Lets time pass with timers running. Needs fake timers. */

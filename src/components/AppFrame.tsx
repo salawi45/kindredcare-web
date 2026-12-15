@@ -4,6 +4,7 @@ import type { Account } from '@/api/authentication'
 import { Notice } from '@/components/Notice'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useSession } from '@/hooks/useSession'
+import { ROLE_LABELS } from '@/lib/roles'
 
 /**
  * Navigation state the frame understands. It belongs to one page visit, so it goes away
@@ -13,18 +14,13 @@ export interface FrameNotice {
   passwordChangedBy: Account['id']
 }
 
-const ROLE_LABELS: Record<Account['role'], string> = {
-  administrator: 'Admin',
-  agent: 'Agent',
-}
-
 const linkClassName = buttonVariants({
   variant: 'ghost',
   className: 'aria-[current=page]:bg-secondary aria-[current=page]:underline underline-offset-8',
 })
 
 export function AppFrame({ children }: { children: ReactNode }) {
-  const { account, signOut } = useSession()
+  const { account, isAdministrator, signOut } = useSession()
   const notice = useLocation().state as FrameNotice | null
 
   return (
@@ -41,10 +37,15 @@ export function AppFrame({ children }: { children: ReactNode }) {
             </p>
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <nav aria-label="Main">
+            <nav aria-label="Main" className="flex flex-wrap items-center gap-2">
               <NavLink to="/locations" className={linkClassName}>
                 Locations
               </NavLink>
+              {isAdministrator && (
+                <NavLink to="/users" className={linkClassName}>
+                  Users
+                </NavLink>
+              )}
             </nav>
             <div className="flex flex-wrap items-center gap-2">
               <NavLink to="/change-password" className={linkClassName}>

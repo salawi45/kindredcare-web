@@ -16,9 +16,13 @@ export function useFormErrors<Field extends string>(fields: readonly Field[]) {
   const [errors, setErrors] = useState<FormErrors<Field>>(NO_ERRORS)
 
   useEffect(() => {
-    formRef.current
-      ?.querySelector<HTMLElement>('[data-form-errors], [aria-invalid="true"]')
-      ?.focus()
+    const first = formRef.current?.querySelector<HTMLElement>(
+      '[data-form-errors], [aria-invalid="true"]',
+    )
+    // A group of radio buttons takes the focus through the one that Tab would reach.
+    const radio = first?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')
+    const target = radio ?? first
+    target?.focus()
   }, [errors])
 
   const clear = useCallback(() => setErrors(NO_ERRORS), [])

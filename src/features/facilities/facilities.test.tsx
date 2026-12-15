@@ -12,7 +12,7 @@ import {
   passwordChangeRequired,
   violations,
 } from '@/test/fakeApi'
-import { openApp, pass, settle, signIn } from '@/test/app'
+import { openApp, pass, settle, signIn, tabTo } from '@/test/app'
 import { admin, agent } from '@/test/people'
 
 const house1: Facility = {
@@ -513,71 +513,54 @@ test('every screen works with the keyboard alone, and stores and logs nothing', 
   const setItem = vi.spyOn(Storage.prototype, 'setItem')
   const user = openApp()
 
-  /** Tabs to a control, checking that each one on the way has a name. */
-  async function tabTo(name: string) {
-    for (let presses = 0; presses < 40; presses++) {
-      await user.tab()
-      const control = document.activeElement as HTMLElement
-      if (control === document.body) continue
-      expect(control).toHaveAccessibleName()
-      const found = [
-        ...screen.queryAllByRole('button', { name }),
-        ...screen.queryAllByRole('link', { name }),
-        ...screen.queryAllByLabelText(name),
-      ]
-      if (found.includes(control)) return
-    }
-    throw new Error(`The keyboard cannot reach ${name}.`)
-  }
-
   await heading('Sign in')
-  await tabTo('Email')
+  await tabTo(user, 'Email')
   await user.keyboard('admin@example.test')
-  await tabTo('Password')
+  await tabTo(user, 'Password')
   await user.keyboard('synthetic password 1')
-  await tabTo('Show password')
-  await tabTo('Sign in')
+  await tabTo(user, 'Show password')
+  await tabTo(user, 'Sign in')
   await user.keyboard('{Enter}')
 
   await screen.findByText('Synthetic House 1')
-  await tabTo('Add location')
+  await tabTo(user, 'Add location')
   await user.keyboard('{Enter}')
   await heading('Add location')
-  await tabTo('Name')
+  await tabTo(user, 'Name')
   await user.keyboard('Synthetic House 1')
-  await tabTo('License number (optional)')
-  await tabTo('Licensed beds')
+  await tabTo(user, 'License number (optional)')
+  await tabTo(user, 'Licensed beds')
   await user.keyboard('8')
-  await tabTo('Address')
+  await tabTo(user, 'Address')
   await user.keyboard('1 Synthetic Lane')
-  await tabTo('Time zone')
+  await tabTo(user, 'Time zone')
   await user.selectOptions(screen.getByLabelText('Time zone'), 'America/New_York')
-  await tabTo('Save')
+  await tabTo(user, 'Save')
   await user.keyboard('{Enter}')
 
   await heading('Synthetic House 1')
-  await tabTo('Edit')
+  await tabTo(user, 'Edit')
   await user.keyboard('{Enter}')
   await heading('Edit Synthetic House 1')
-  await tabTo('Cancel')
+  await tabTo(user, 'Cancel')
   await user.keyboard('{Enter}')
   await heading('Synthetic House 1')
-  await tabTo('Deactivate')
+  await tabTo(user, 'Deactivate')
   await user.keyboard('{Enter}')
   const dialog = await screen.findByRole('alertdialog')
   await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
-  await tabTo('Deactivate')
+  await tabTo(user, 'Deactivate')
   expect(dialog).toContainElement(document.activeElement as HTMLElement)
   await user.keyboard('{Enter}')
   expect(await screen.findByRole('button', { name: 'Reactivate' })).toBeVisible()
 
-  await tabTo('Change password')
+  await tabTo(user, 'Change password')
   await user.keyboard('{Enter}')
   await heading('Change password')
-  await tabTo('Current password')
-  await tabTo('New password')
-  await tabTo('New password again')
-  await tabTo('Sign out')
+  await tabTo(user, 'Current password')
+  await tabTo(user, 'New password')
+  await tabTo(user, 'New password again')
+  await tabTo(user, 'Sign out')
   await user.keyboard('{Enter}')
   await heading('Sign in')
 

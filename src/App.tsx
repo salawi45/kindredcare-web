@@ -9,6 +9,9 @@ import { EditLocationPage } from '@/features/facilities/EditLocationPage'
 import { LocationPage } from '@/features/facilities/LocationPage'
 import { LocationsPage } from '@/features/facilities/LocationsPage'
 import { NewLocationPage } from '@/features/facilities/NewLocationPage'
+import { NewUserPage } from '@/features/users/NewUserPage'
+import { UserPage } from '@/features/users/UserPage'
+import { UsersPage } from '@/features/users/UsersPage'
 
 function App() {
   return (
@@ -33,6 +36,30 @@ function App() {
                 element={
                   <AdministratorsOnly>
                     <EditLocationPage />
+                  </AdministratorsOnly>
+                }
+              />
+              <Route
+                path="/users"
+                element={
+                  <AdministratorsOnly>
+                    <UsersPage />
+                  </AdministratorsOnly>
+                }
+              />
+              <Route
+                path="/users/new"
+                element={
+                  <AdministratorsOnly>
+                    <NewUserPage />
+                  </AdministratorsOnly>
+                }
+              />
+              <Route
+                path="/users/:id"
+                element={
+                  <AdministratorsOnly>
+                    <UserPage />
                   </AdministratorsOnly>
                 }
               />
