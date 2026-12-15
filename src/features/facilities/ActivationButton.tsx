@@ -1,14 +1,8 @@
 import { useState } from 'react'
 import type { Failure } from '@/api/client'
 import { updateFacility, type Facility } from '@/api/facilities'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FailureNotice } from '@/components/FailureNotice'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { LOCATION_MESSAGES } from '@/features/facilities/messages'
 import { useSession } from '@/hooks/useSession'
@@ -71,27 +65,19 @@ export function ActivationButton({ facility, onChanged }: ActivationButtonProps)
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      <AlertDialog open={confirming} onOpenChange={ask}>
-        <AlertDialogContent>
-          <AlertDialogTitle>Deactivate {facility.name}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            It stays in the list and its history is kept.
-          </AlertDialogDescription>
-          {failureNotice}
-          <AlertDialogFooter>
-            <Button variant="outline" disabled={working} onClick={() => ask(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              working={working && 'Deactivating…'}
-              onClick={() => setActive(false)}
-            >
-              Deactivate
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirming}
+        onCancel={() => ask(false)}
+        question={`Deactivate ${facility.name}?`}
+        consequence="It stays in the list and its history is kept."
+        confirmLabel="Deactivate"
+        workingLabel="Deactivating…"
+        working={working}
+        destructive
+        onConfirm={() => setActive(false)}
+      >
+        {failureNotice}
+      </ConfirmDialog>
     </div>
   )
 }
