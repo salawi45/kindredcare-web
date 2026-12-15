@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "api:types": "git -C ../kindredcare-api show main:openapi.json | npx --yes openapi-typescript@7.13.0 --output src/api/schema.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
