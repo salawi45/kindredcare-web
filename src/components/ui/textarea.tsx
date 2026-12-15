@@ -7,7 +7,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea
       data-slot="textarea"
-      className={cn(controlClassName, "block field-sizing-content", className)}
+      className={cn(controlClassName, "block", className)}
       {...props}
     />
   )

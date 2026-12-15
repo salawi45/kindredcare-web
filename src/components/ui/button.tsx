@@ -4,16 +4,16 @@ import { cn } from "cn"
 
 // One height only: every button is at least a full touch target (D-026).
 const buttonVariants = cva(
-  "inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent px-5 py-2 text-center text-base font-medium transition-colors select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring data-disabled:cursor-default [&_svg]:pointer-events-none [&_svg]:size-6 [&_svg]:shrink-0",
+  "inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-lg border px-5 py-2 text-center text-base font-medium transition-colors select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring data-disabled:cursor-default [&_svg]:pointer-events-none [&_svg]:size-6 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary),black_15%)]",
+          "border-transparent bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary),black_15%)]",
         outline: "border-input bg-card text-foreground hover:bg-muted",
-        ghost: "text-foreground hover:bg-muted",
+        ghost: "border-transparent text-foreground hover:bg-muted",
         destructive:
-          "bg-destructive text-white hover:bg-[color-mix(in_oklch,var(--destructive),black_15%)]",
+          "border-transparent bg-destructive text-white hover:bg-[color-mix(in_oklch,var(--destructive),black_15%)]",
       },
       size: {
         default: "",
