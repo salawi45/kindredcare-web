@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { getMe, login, logout, type Account, type Credentials } from '@/api/authentication'
 import { send, type Failure } from '@/api/client'
@@ -10,6 +10,7 @@ import { EntryScreen } from '@/features/authentication/EntryScreen'
 import { LiveSession } from '@/features/authentication/LiveSession'
 import { SessionScope } from '@/features/authentication/SessionScope'
 import { SignInScreen, type SignedOutReason } from '@/features/authentication/SignInScreen'
+import { useOtherTabs } from '@/features/authentication/useOtherTabs'
 
 type GateState =
   | { name: 'opening' }
@@ -29,7 +30,19 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [state, setState] = useState<GateState>({ name: 'opening' })
-  const opening = state.name === 'opening'
+  // The object itself, so that opening again while opening asks the API again.
+  const opening = state.name === 'opening' ? state : null
+  const changedWhileSigningOut = useRef(false)
+
+  const tellOtherTabs = useOtherTabs(() => {
+    if (state.name === 'signing-out') {
+      // The screen is already clear. Who is signed in is asked once logout is answered.
+      changedWhileSigningOut.current = true
+      return
+    }
+    if (state.name === 'signed-in') state.scope.end()
+    setState({ name: 'opening' })
+  })
 
   useEffect(() => {
     if (!opening) return
@@ -56,6 +69,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
     const startedAt = Date.now()
     const result = await send(login(credentials))
     if (result.ok) {
+      tellOtherTabs()
       setState(signedIn(result.data, startedAt))
     }
 
@@ -65,14 +79,17 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const endSession = useCallback((scope: SessionScope) => {
     if (scope.ended) return
     scope.end()
-    setState({ name: 'signed-out', reason: 'session-ended' })
+    setState((current) =>
+      shows(current, scope) ? { name: 'signed-out', reason: 'session-ended' } : current,
+    )
   }, [])
 
   const updateAccount = useCallback(
     (scope: SessionScope, change: (account: Account) => Account) => {
       setState((current) => {
-        if (current.name !== 'signed-in' || current.scope !== scope) return current
-        return { ...current, account: change(current.account) }
+        return shows(current, scope)
+          ? { ...current, account: change(current.account) }
+          : current
       })
     },
     [],
@@ -80,18 +97,26 @@ export function SessionGate({ children }: { children: ReactNode }) {
 
   const replacePerson = useCallback((scope: SessionScope, account: Account) => {
     scope.end()
-    setState(signedIn(account, scope.lastAnsweredAt))
+    setState((current) =>
+      shows(current, scope) ? signedIn(account, scope.lastAnsweredAt) : current,
+    )
   }, [])
 
   async function signOut(scope: SessionScope) {
     scope.end()
     // Clears the screen at once, but offers sign-in only after the answer: a late answer
     // to this call could otherwise end the next person's session.
+    changedWhileSigningOut.current = false
     setState({ name: 'signing-out' })
     // The next person starts at the beginning, not on the page this one was reading.
     void navigate('/', { replace: true })
 
     const result = await send(logout())
+    if (result.ok || result.failure.kind !== 'no-connection') tellOtherTabs()
+    if (changedWhileSigningOut.current) {
+      setState({ name: 'opening' })
+      return
+    }
     const done = result.ok || result.failure.kind === 'not-signed-in'
     setState({ name: 'signed-out', reason: done ? null : 'sign-out-unconfirmed' })
   }
@@ -149,4 +174,15 @@ export function SessionGate({ children }: { children: ReactNode }) {
 
 function signedIn(account: Account, startedAt: number): GateState {
   return { name: 'signed-in', scope: new SessionScope(startedAt), account }
+}
+
+/**
+ * Whether this session is the one on the screen. A sign-in answered late can have replaced
+ * it, and an older session must never end or change a newer one.
+ */
+function shows(
+  state: GateState,
+  scope: SessionScope,
+): state is Extract<GateState, { name: 'signed-in' }> {
+  return state.name === 'signed-in' && state.scope === scope
 }

@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import App from '@/App'
@@ -7,6 +7,10 @@ import App from '@/App'
 export function openApp(address = '/') {
   window.history.replaceState(null, '', address)
   render(<App />)
+  return setUpUser()
+}
+
+function setUpUser() {
   return userEvent.setup({
     advanceTimers: (ms) => {
       if (vi.isFakeTimers()) vi.advanceTimersByTime(ms)
@@ -14,12 +18,25 @@ export function openApp(address = '/') {
   })
 }
 
+/**
+ * One of several tabs of the same browser: an app of its own, reached through `page`. They
+ * share one document here, so never look for something in a tab with `screen`.
+ */
+export function openTab() {
+  const { container } = render(<App />)
+  return { container, page: within(container), user: setUpUser() }
+}
+
 type User = ReturnType<typeof openApp>
 
-export async function signIn(user: User, email = 'admin@example.test') {
-  await user.type(await screen.findByLabelText('Email'), email)
-  await user.type(screen.getByLabelText('Password'), 'synthetic password 1')
-  await user.click(screen.getByRole('button', { name: 'Sign in' }))
+export async function signIn(
+  user: User,
+  email = 'admin@example.test',
+  page: Pick<typeof screen, 'findByLabelText' | 'getByLabelText' | 'getByRole'> = screen,
+) {
+  await user.type(await page.findByLabelText('Email'), email)
+  await user.type(page.getByLabelText('Password'), 'synthetic password 1')
+  await user.click(page.getByRole('button', { name: 'Sign in' }))
 }
 
 /** Lets time pass with timers running. Needs fake timers. */

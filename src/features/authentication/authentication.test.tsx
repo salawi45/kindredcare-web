@@ -33,7 +33,8 @@ describe('opening the app', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
 
     me.answer(json(200, admin))
-    expect(await heading('Locations')).toHaveFocus()
+    const opened = await heading('Locations')
+    await waitFor(() => expect(opened).toHaveFocus())
     expect(window.location.pathname).toBe('/locations')
   })
 
@@ -41,7 +42,8 @@ describe('opening the app', () => {
     fakeApi({ 'GET /api/me': notSignedIn })
     openApp('/locations')
 
-    expect(await heading('Sign in')).toHaveFocus()
+    const opened = await heading('Sign in')
+    await waitFor(() => expect(opened).toHaveFocus())
     expect(document.title).toBe('Sign in · KindredCare')
     expect(screen.queryByText(SESSION_ENDED)).not.toBeInTheDocument()
   })
@@ -379,7 +381,9 @@ test('an unknown address says so and leads back', async () => {
   signedInApi()
   const user = openApp('/nothing-here')
 
-  expect(await heading('Page not found')).toHaveFocus()
+  const page = await heading('Page not found')
+  await waitFor(() => expect(page).toHaveFocus())
   await user.click(screen.getByRole('link', { name: 'Go to Locations' }))
-  expect(await heading('Locations')).toHaveFocus()
+  const next = await heading('Locations')
+  await waitFor(() => expect(next).toHaveFocus())
 })

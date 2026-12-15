@@ -59,7 +59,8 @@ describe('the list', () => {
     expect(rows[0]).toHaveAccessibleName('Synthetic House 1 8 licensed beds')
     expect(rows[1]).toHaveAccessibleName('Synthetic House 2 1 licensed bed Inactive')
     await user.click(screen.getByText('8 licensed beds'))
-    expect(await heading('Synthetic House 1')).toHaveFocus()
+    const opened = await heading('Synthetic House 1')
+    await waitFor(() => expect(opened).toHaveFocus())
     expect(window.location.pathname).toBe(PAGE)
   })
 
