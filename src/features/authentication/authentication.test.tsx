@@ -185,6 +185,7 @@ describe('changing your own password', () => {
   async function openForm() {
     const api = signedInApi()
     const user = openApp()
+    await heading('Locations')
     const panel = await openAccountPanel(user)
     await user.click(within(panel).getByRole('link', { name: 'Change password' }))
     await heading('Change password')
