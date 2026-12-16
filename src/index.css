@@ -82,11 +82,11 @@
     --chart-4: oklch(0.374 0.01 67.558);
     --chart-5: oklch(0.268 0.007 34.298);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0.001 106.423);
+    --sidebar: oklch(0.97 0.001 106.424);
     --sidebar-foreground: oklch(0.216 0.006 56.043);
     --sidebar-primary: oklch(0.40 0.07 160);
     --sidebar-primary-foreground: oklch(1 0 0);
-    --sidebar-accent: oklch(0.97 0.001 106.424);
+    --sidebar-accent: oklch(0.923 0.003 48.717);
     --sidebar-accent-foreground: oklch(0.216 0.006 56.043);
     --sidebar-border: oklch(0.923 0.003 48.717);
     --sidebar-ring: oklch(0.40 0.07 160);
@@ -134,6 +134,11 @@
     @apply font-sans;
     /* 18px base text (D-026). A percentage, so a larger browser setting still enlarges it. */
     font-size: 112.5%;
+    /* On a phone the menu is a bar that stays at the bottom. Whatever takes the focus is
+       scrolled clear of it. More than the bar's height. */
+    @variant max-md {
+      scroll-padding-bottom: 6rem;
+    }
   }
   body {
     @apply bg-background text-foreground;

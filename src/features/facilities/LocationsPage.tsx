@@ -3,7 +3,7 @@ import { listFacilities, type Facility } from '@/api/facilities'
 import { FailureNotice } from '@/components/FailureNotice'
 import { Loading } from '@/components/Loading'
 import { PageHeading } from '@/components/PageHeading'
-import { RowLink } from '@/components/RowLink'
+import { RowLink, RowList } from '@/components/RowLink'
 import { Tag } from '@/components/Tag'
 import { buttonVariants } from '@/components/ui/button'
 import { useLoad } from '@/hooks/useLoad'
@@ -36,7 +36,7 @@ function LocationList({ facilities }: { facilities: Facility[] }) {
   }
 
   return (
-    <ul className="space-y-3">
+    <RowList>
       {facilities.map((facility) => (
         <li key={facility.id}>
           <RowLink
@@ -49,6 +49,6 @@ function LocationList({ facilities }: { facilities: Facility[] }) {
           />
         </li>
       ))}
-    </ul>
+    </RowList>
   )
 }

@@ -14,7 +14,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 
     return (
       <main className="mx-auto max-w-lg space-y-6 p-6">
-        <h1 className="text-2xl font-semibold">Something went wrong</h1>
+        <h1 className="text-3xl font-semibold">Something went wrong</h1>
         <p>Reload the page to continue.</p>
         <Button onClick={() => window.location.reload()}>Reload</Button>
       </main>

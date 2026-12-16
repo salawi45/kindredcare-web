@@ -39,6 +39,18 @@ export async function signIn(
   await user.click(page.getByRole('button', { name: 'Sign in' }))
 }
 
+/**
+ * Opens the account panel in the top bar. The panel is drawn at the end of the document,
+ * outside the tab that opened it, so it is always looked for with `screen`.
+ */
+export async function openAccountPanel(
+  user: User,
+  page: Pick<typeof screen, 'findByRole'> = screen,
+) {
+  await user.click(await page.findByRole('button', { name: /^Your account/ }))
+  return screen.findByRole('dialog', { name: 'Your account' })
+}
+
 /** Tabs to a control, checking that each one on the way has a name. */
 export async function tabTo(user: User, name: string) {
   for (let presses = 0; presses < 40; presses++) {

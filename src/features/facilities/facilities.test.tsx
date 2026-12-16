@@ -571,7 +571,12 @@ test('every screen works with the keyboard alone, and stores and logs nothing', 
   await user.keyboard('{Enter}')
   expect(await screen.findByRole('button', { name: 'Reactivate' })).toBeVisible()
 
-  await tabTo(user, 'Change password')
+  await tabTo(user, 'Your account, admin@example.test (Admin)')
+  await user.keyboard('{Enter}')
+  await screen.findByRole('link', { name: 'Change password' })
+  await waitFor(() =>
+    expect(screen.getByRole('link', { name: 'Change password' })).toHaveFocus(),
+  )
   await user.keyboard('{Enter}')
   await heading('Change password')
   await tabTo(user, 'Current password')

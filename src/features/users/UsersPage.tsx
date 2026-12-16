@@ -5,7 +5,7 @@ import { FailureNotice } from '@/components/FailureNotice'
 import { FormField } from '@/components/FormField'
 import { Loading } from '@/components/Loading'
 import { PageHeading } from '@/components/PageHeading'
-import { RowLink } from '@/components/RowLink'
+import { RowLink, RowList } from '@/components/RowLink'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ChipFilter } from '@/components/ui/chip-filter'
 import { Input } from '@/components/ui/input'
@@ -98,7 +98,7 @@ function UserList({ users }: { users: User[] }) {
           Show all users
         </Button>
       ) : (
-        <ul className="space-y-3">
+        <RowList>
           {matches.map((user) => (
             <li key={user.id}>
               <RowLink
@@ -109,7 +109,7 @@ function UserList({ users }: { users: User[] }) {
               />
             </li>
           ))}
-        </ul>
+        </RowList>
       )}
     </>
   )

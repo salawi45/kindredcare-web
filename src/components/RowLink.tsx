@@ -2,6 +2,15 @@ import { ChevronRightIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
+/** A list as one card with a line between its rows. Each child is an `li` with a RowLink. */
+export function RowList({ children }: { children: ReactNode }) {
+  return (
+    <ul className="divide-y rounded-lg border bg-card [&>:first-child>a]:rounded-t-lg [&>:last-child>a]:rounded-b-lg">
+      {children}
+    </ul>
+  )
+}
+
 interface RowLinkProps {
   to: string
   title: string
@@ -15,7 +24,8 @@ export function RowLink({ to, title, detail, tags }: RowLinkProps) {
   return (
     <Link
       to={to}
-      className="flex min-h-touch items-center gap-4 rounded-lg border border-input bg-card px-5 py-4 hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      // The outline is drawn inside the row, so the next row can't cover it.
+      className="flex min-h-touch items-center gap-4 px-5 py-4 hover:bg-muted focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring"
     >
       <span className="flex min-w-0 flex-1 flex-col items-start gap-x-4 gap-y-2 md:flex-row md:items-center md:justify-between">
         <span className="min-w-0">

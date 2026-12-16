@@ -1,8 +1,8 @@
-import { waitFor } from '@testing-library/react'
+import { waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Account } from '@/api/authentication'
 import type { Facility } from '@/api/facilities'
-import { openTab, pass, settle, signIn } from '@/test/app'
+import { openAccountPanel, openTab, pass, settle, signIn } from '@/test/app'
 import { fakeApi, json, lateAnswer, noConnection, noContent, notSignedIn } from '@/test/fakeApi'
 import { admin, agent } from '@/test/people'
 
@@ -108,7 +108,8 @@ describe('two tabs', () => {
     // The second tab is waiting for a list when the person changes.
     const late = lateAnswer()
     const answered = () => json(200, [house(`Seen by ${session.signedIn?.email}`)])
-    await second.user.click(second.page.getByRole('link', { name: 'Change password' }))
+    const panel = await openAccountPanel(second.user, second.page)
+    await second.user.click(within(panel).getByRole('link', { name: 'Change password' }))
     api.on('GET /api/facilities', late.reply)
     const lists = api.to('GET /api/facilities').length
     await second.user.click(second.page.getByRole('link', { name: 'Locations' }))

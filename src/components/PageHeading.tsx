@@ -26,7 +26,7 @@ export function PageHeading({ title, children }: PageHeadingProps) {
     <h1
       ref={ref}
       tabIndex={-1}
-      className="scroll-mt-6 text-2xl font-semibold wrap-anywhere outline-none"
+      className="scroll-mt-6 text-3xl font-semibold wrap-anywhere outline-none"
     >
       {children ?? title}
     </h1>

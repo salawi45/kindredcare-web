@@ -10,7 +10,7 @@ import {
   passwordChangeRequired,
   violations,
 } from '@/test/fakeApi'
-import { openApp, pass, settle, signIn } from '@/test/app'
+import { openAccountPanel, openApp, pass, settle, signIn } from '@/test/app'
 import { admin, agent } from '@/test/people'
 
 const CANNOT_REACH = "Can't reach KindredCare. Check the connection and try again."
@@ -185,7 +185,8 @@ describe('changing your own password', () => {
   async function openForm() {
     const api = signedInApi()
     const user = openApp()
-    await user.click(await screen.findByRole('link', { name: 'Change password' }))
+    const panel = await openAccountPanel(user)
+    await user.click(within(panel).getByRole('link', { name: 'Change password' }))
     await heading('Change password')
     return { api, user }
   }
