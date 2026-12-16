@@ -6,6 +6,7 @@ import { FormField } from '@/components/FormField'
 import { ErrorNotice, Notice } from '@/components/Notice'
 import { PageHeading } from '@/components/PageHeading'
 import { Button } from '@/components/ui/button'
+import { formCardClassName } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { EntryScreen } from '@/features/authentication/EntryScreen'
 import { PasswordInput } from '@/features/authentication/PasswordInput'
@@ -67,7 +68,7 @@ export function SignInScreen({ reason, signIn }: SignInScreenProps) {
         </ErrorNotice>
       )}
       {failure && <FailureNotice failure={failure} onRetry={trySignIn} />}
-      <form onSubmit={onSubmit} noValidate className="space-y-6">
+      <form onSubmit={onSubmit} noValidate className={formCardClassName}>
         <FormField label="Email">
           {(control) => (
             <Input

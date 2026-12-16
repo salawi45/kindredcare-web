@@ -31,7 +31,7 @@ export function MainMenu() {
           <li key={path}>
             <NavLink
               to={path}
-              className="group flex min-h-touch flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-center text-[0.73rem] font-medium focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-sidebar-ring aria-[current=page]:font-bold md:gap-1 md:py-1.5 md:text-[0.9rem]"
+              className="group flex min-h-touch flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-center text-[max(0.73rem,13px)] font-semibold focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-sidebar-ring aria-[current=page]:font-bold md:gap-1 md:py-1.5 md:text-[0.85rem]"
             >
               <span className="grid h-8 w-14 place-items-center rounded-lg group-hover:bg-sidebar-accent group-aria-[current=page]:bg-sidebar-primary group-aria-[current=page]:text-sidebar-primary-foreground md:h-10">
                 <Icon aria-hidden className="size-6" />

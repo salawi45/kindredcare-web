@@ -28,7 +28,7 @@ export function FormField({ label, hint, error, group = false, children }: FormF
   return (
     <div className="space-y-2">
       {group ? (
-        <p id={labelId} className="font-medium">
+        <p id={labelId} className="font-semibold">
           {label}
         </p>
       ) : (

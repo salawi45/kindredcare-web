@@ -121,18 +121,25 @@ These are decided. Do not substitute web defaults, which are wrong for this cont
 
 | Token | Value | Why |
 | --- | --- | --- |
-| Minimum touch target | **56px** | Gloves, wet hands, standing, one-handed. Larger than the usual 44 or 48. |
-| Base font size | **18px** | Read at arm's length, not leaning into a monitor |
+| Control height | **56px**; **44px** with a mouse and no touch screen | Gloves, wet hands, standing, one-handed. Administrators also work at a desk. |
+| Base font size | **18px**; **16px** with a mouse and no touch screen | Read at arm's length, not leaning into a monitor |
+| Font | **Nunito Sans**, served by the app | Open licence (OFL). Never loaded from Google. |
 | Body text contrast | Aim **7:1** | Variable light, not an office |
-| Base neutral | `stone` | Warm. Not `zinc` or `slate`, which read clinical. |
-| Accent colors | Two maximum | No brand exists; restraint reads as considered |
-| Border radius | One value everywhere | Inconsistent radii is the clearest amateur tell |
+| Control border contrast | At least **3:1** | An empty field has to be visible |
+| Neutrals | Slightly cool greys, in `src/index.css` | Clean and professional (D-055) |
+| Accent colors | Two maximum: green and red | No brand exists; restraint reads as considered |
+| Solid green | The main action only | What is selected is pale green (`--accent`) |
+| Border radius | **6px** everywhere | Inconsistent radii is the clearest amateur tell |
+| Cards | White, thin light border, `shadow-card` | Lists, details and forms. One definition, `src/components/ui/card.ts` |
+
+The large sizes are the default. One rule in `src/index.css` sets the smaller ones; no component
+checks the device itself.
 
 ## Design direction
 
-Calm and warm. There is no brand yet, so avoid committing to a logo-dependent layout.
-Warmth comes from the `stone` neutrals and generous spacing, not from a decorative
-typeface.
+Calm, clean and professional (D-055). There is no brand yet, so avoid committing to a
+logo-dependent layout. The look comes from white cards on a pale page, thin lines and clear
+spacing. QuickBooks is a reference only: none of its files, fonts, icons or logo are copied.
 
 Caregivers are on tablets, often standing, often mid-task, sometimes with one hand:
 

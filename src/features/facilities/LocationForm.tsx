@@ -12,6 +12,7 @@ import { FailureNotice } from '@/components/FailureNotice'
 import { FormField } from '@/components/FormField'
 import { FormErrors } from '@/components/Notice'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { formCardClassName } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
@@ -20,6 +21,7 @@ import { otherZones, timeZoneLabel, usZones } from '@/features/facilities/timeZo
 import { useFormErrors } from '@/hooks/useFormErrors'
 import { useSession } from '@/hooks/useSession'
 import { useSubmit } from '@/hooks/useSubmit'
+import { cn } from '@/lib/utils'
 
 const FIELDS = ['name', 'licenseNumber', 'licensedBeds', 'address', 'timeZone'] as const
 
@@ -87,7 +89,7 @@ export function LocationForm({ facility }: { facility?: Facility }) {
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="max-w-xl space-y-6">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className={cn(formCardClassName, 'max-w-2xl')}>
       <FormErrors messages={general} />
       <FormField label="Name" error={byField.name}>
         {(control) => <Input {...control} {...field('name')} autoComplete="off" />}

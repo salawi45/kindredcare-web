@@ -29,7 +29,7 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "max-h-(--available-height) w-80 max-w-(--available-width) overflow-y-auto rounded-lg border border-input bg-popover p-2 text-base text-popover-foreground shadow-md outline-none",
+            "max-h-(--available-height) w-80 max-w-(--available-width) overflow-y-auto rounded-lg border bg-popover p-2 text-base text-popover-foreground shadow-md outline-none",
             className
           )}
           {...props}

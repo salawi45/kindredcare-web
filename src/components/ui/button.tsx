@@ -4,7 +4,7 @@ import { cn } from "cn"
 
 // One height only: every button is at least a full touch target (D-026).
 const buttonVariants = cva(
-  "inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-lg border px-5 py-2 text-center text-base font-medium transition-colors select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring data-disabled:cursor-default [&_svg]:pointer-events-none [&_svg]:size-6 [&_svg]:shrink-0",
+  "inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-lg border px-5 py-2 text-center text-base font-semibold transition-colors select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring data-disabled:cursor-default [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {

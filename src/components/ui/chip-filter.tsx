@@ -38,7 +38,7 @@ function ChipFilter<Value extends string>({
         <RadioPrimitive.Root
           key={option.value}
           value={option.value}
-          className="inline-flex min-h-touch min-w-touch cursor-default items-center justify-center rounded-lg border border-input bg-card px-5 py-2 font-medium select-none hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground"
+          className="inline-flex min-h-touch min-w-touch cursor-default items-center justify-center rounded-lg border border-input bg-card px-5 py-2 font-semibold select-none not-data-checked:hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring data-checked:border-primary data-checked:bg-accent data-checked:text-accent-foreground"
         >
           {option.label}
         </RadioPrimitive.Root>

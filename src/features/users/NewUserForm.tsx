@@ -6,6 +6,7 @@ import { FailureNotice } from '@/components/FailureNotice'
 import { FormField } from '@/components/FormField'
 import { ErrorNotice, FormErrors } from '@/components/Notice'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { formCardClassName } from '@/components/ui/card'
 import { Choicebox } from '@/components/ui/choicebox'
 import { Input } from '@/components/ui/input'
 import { USER_MESSAGES } from '@/features/users/messages'
@@ -14,6 +15,7 @@ import { useFormErrors } from '@/hooks/useFormErrors'
 import { useSession } from '@/hooks/useSession'
 import { useSubmit } from '@/hooks/useSubmit'
 import { ROLE_LABELS } from '@/lib/roles'
+import { cn } from '@/lib/utils'
 
 const FIELDS = ['email', 'role'] as const
 
@@ -73,7 +75,7 @@ export function NewUserForm({ onAdded }: NewUserFormProps) {
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="max-w-xl space-y-6">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className={cn(formCardClassName, 'max-w-2xl')}>
       <FormErrors messages={general} />
       <FormField
         label="Email"

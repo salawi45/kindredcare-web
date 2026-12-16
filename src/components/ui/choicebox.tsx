@@ -47,18 +47,18 @@ function Choicebox<Value extends string>({
           value={option.value}
           aria-labelledby={`${id}-${option.value}-title`}
           aria-describedby={`${id}-${option.value}-description`}
-          className="flex min-h-touch cursor-default items-start gap-4 rounded-lg border border-input bg-card px-5 py-4 select-none group-aria-invalid:not-data-checked:border-destructive hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring data-checked:border-primary data-checked:bg-muted data-checked:ring-1 data-checked:ring-primary"
+          className="flex min-h-touch cursor-default items-start gap-4 rounded-lg border border-input bg-card px-5 py-4 select-none group-aria-invalid:not-data-checked:border-destructive not-data-checked:hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring data-checked:border-primary data-checked:bg-accent data-checked:ring-1 data-checked:ring-primary"
         >
           <span
             className={cn(
               "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border-2",
-              option.value === value ? "border-primary bg-primary" : "border-input"
+              option.value === value ? "border-primary" : "border-input"
             )}
           >
-            <RadioPrimitive.Indicator className="size-2.5 rounded-full bg-primary-foreground" />
+            <RadioPrimitive.Indicator className="size-2.5 rounded-full bg-primary" />
           </span>
           <span className="min-w-0 flex-1">
-            <span id={`${id}-${option.value}-title`} className="block font-medium">
+            <span id={`${id}-${option.value}-title`} className="block font-semibold">
               {option.title}
             </span>
             <span

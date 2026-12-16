@@ -5,10 +5,12 @@ import { FailureNotice } from '@/components/FailureNotice'
 import { FormField } from '@/components/FormField'
 import { FormErrors } from '@/components/Notice'
 import { Button } from '@/components/ui/button'
+import { formCardClassName } from '@/components/ui/card'
 import { PasswordInput } from '@/features/authentication/PasswordInput'
 import { useFormErrors } from '@/hooks/useFormErrors'
 import { useSession } from '@/hooks/useSession'
 import { useSubmit } from '@/hooks/useSubmit'
+import { cn } from '@/lib/utils'
 
 /** D-044. The other rules are the API's to check. */
 const MIN_LENGTH = 15
@@ -63,7 +65,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="max-w-lg space-y-6">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className={cn(formCardClassName, 'max-w-lg')}>
       <FormErrors messages={general} />
       {/* Tells a password manager which account the new password belongs to. */}
       <input type="text" autoComplete="username" value={account.email} readOnly hidden />

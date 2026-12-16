@@ -32,7 +32,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] max-md:pb-20 md:grid-cols-[7rem_minmax(0,1fr)]">
+    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] max-md:pb-20 md:grid-cols-[6.5rem_minmax(0,1fr)]">
       <a
         href="#content"
         onClick={skipToContent}
@@ -43,8 +43,8 @@ export function AppFrame({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="flex items-center gap-1 border-b bg-card py-1 pr-1 pl-4 md:col-span-2 md:gap-2 md:pr-4 md:pl-6">
-        <p className="mr-auto text-xl font-semibold">KindredCare</p>
+      <header className="flex items-center gap-1.5 border-b bg-card py-1.5 pr-1.5 pl-4 md:col-span-2 md:gap-2 md:pr-4 md:pl-6">
+        <p className="mr-auto text-lg font-bold">KindredCare</p>
         <AccountPanel />
         {/* Never inside the panel: on a shared tablet, leaving is the easiest thing to do. */}
         <Button variant="ghost" onClick={signOut}>
@@ -56,7 +56,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
         id="content"
         ref={mainRef}
         tabIndex={-1}
-        className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 outline-none md:px-8"
+        className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 outline-none md:px-8"
       >
         {notice?.passwordChangedBy === account.id && (
           <Notice>Your password was changed.</Notice>

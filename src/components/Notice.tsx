@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 /** Something to know. Read out politely by screen readers. */
 export function Notice({ children }: { children: ReactNode }) {
   return (
-    <div role="status" className="rounded-lg border border-input bg-muted px-5 py-4">
+    <div role="status" className="rounded-lg border bg-muted px-5 py-4">
       {children}
     </div>
   )
