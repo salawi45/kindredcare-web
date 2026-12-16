@@ -89,7 +89,13 @@ export function LiveSession({
   return (
     <SessionContext value={session}>
       {account.mustChangePassword ? <ForcedPasswordChange /> : children}
-      <IdleGuard scope={scope} staySignedIn={staySignedIn} onExpired={expire} />
+      <IdleGuard
+        // A forced password change leaves the question without an answer, so it starts anew.
+        key={String(account.mustChangePassword)}
+        scope={scope}
+        staySignedIn={staySignedIn}
+        onExpired={expire}
+      />
     </SessionContext>
   )
 }

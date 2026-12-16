@@ -30,19 +30,30 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [state, setState] = useState<GateState>({ name: 'opening' })
+  // The same state, but current at once. Two answers can arrive before React renders the
+  // first one, and the second must not act on a screen that is already gone.
+  const latest = useRef(state)
+  const show = useCallback((next: GateState) => {
+    latest.current = next
+    setState(next)
+  }, [])
   // The object itself, so that opening again while opening asks the API again.
   const opening = state.name === 'opening' ? state : null
   const changedWhileSigningOut = useRef(false)
 
-  const tellOtherTabs = useOtherTabs(() => {
-    if (state.name === 'signing-out') {
+  /** The cookie may be someone else's now: shows nobody until the API says whose it is. */
+  function askWhoIsSignedIn() {
+    const current = latest.current
+    if (current.name === 'signing-out') {
       // The screen is already clear. Who is signed in is asked once logout is answered.
       changedWhileSigningOut.current = true
       return
     }
-    if (state.name === 'signed-in') state.scope.end()
-    setState({ name: 'opening' })
-  })
+    if (current.name === 'signed-in') current.scope.end()
+    show({ name: 'opening' })
+  }
+
+  const tellOtherTabs = useOtherTabs(askWhoIsSignedIn)
 
   useEffect(() => {
     if (!opening) return
@@ -50,75 +61,84 @@ export function SessionGate({ children }: { children: ReactNode }) {
     const startedAt = Date.now()
 
     void send(getMe(), controller.signal).then((result) => {
-      if (controller.signal.aborted) return
+      if (controller.signal.aborted || latest.current !== opening) return
       if (result.ok) {
-        setState(signedIn(result.data, startedAt))
+        show(signedIn(result.data, startedAt))
       } else if (result.failure.kind === 'not-signed-in') {
-        setState({ name: 'signed-out', reason: null })
+        show({ name: 'signed-out', reason: null })
       } else if (result.failure.kind === 'no-connection') {
-        setState({ name: 'unreachable', failure: result.failure })
+        show({ name: 'unreachable', failure: result.failure })
       } else {
-        setState({ name: 'unreachable', failure: { kind: 'unexpected' } })
+        show({ name: 'unreachable', failure: { kind: 'unexpected' } })
       }
     })
 
     return () => controller.abort()
-  }, [opening])
+  }, [opening, show])
 
   async function signIn(credentials: Credentials) {
+    const sentFrom = state
     const startedAt = Date.now()
     const result = await send(login(credentials))
-    if (result.ok) {
-      tellOtherTabs()
-      setState(signedIn(result.data, startedAt))
+    if (!result.ok) return result
+
+    tellOtherTabs()
+    if (latest.current === sentFrom) {
+      show(signedIn(result.data, startedAt))
+    } else {
+      // Answered late: another tab changed the session meanwhile. This answer replaced the
+      // cookie, but someone may have signed in again since, so only the API can tell.
+      askWhoIsSignedIn()
     }
 
     return result
   }
 
-  const endSession = useCallback((scope: SessionScope) => {
-    if (scope.ended) return
-    scope.end()
-    setState((current) =>
-      shows(current, scope) ? { name: 'signed-out', reason: 'session-ended' } : current,
-    )
-  }, [])
+  const endSession = useCallback(
+    (scope: SessionScope) => {
+      if (!shows(latest.current, scope)) return
+      scope.end()
+      show({ name: 'signed-out', reason: 'session-ended' })
+    },
+    [show],
+  )
 
   const updateAccount = useCallback(
     (scope: SessionScope, change: (account: Account) => Account) => {
-      setState((current) => {
-        return shows(current, scope)
-          ? { ...current, account: change(current.account) }
-          : current
-      })
+      const current = latest.current
+      if (shows(current, scope)) show({ ...current, account: change(current.account) })
     },
-    [],
+    [show],
   )
 
-  const replacePerson = useCallback((scope: SessionScope, account: Account) => {
-    scope.end()
-    setState((current) =>
-      shows(current, scope) ? signedIn(account, scope.lastAnsweredAt) : current,
-    )
-  }, [])
+  const replacePerson = useCallback(
+    (scope: SessionScope, account: Account) => {
+      if (!shows(latest.current, scope)) return
+      scope.end()
+      show(signedIn(account, scope.lastAnsweredAt))
+    },
+    [show],
+  )
 
   async function signOut(scope: SessionScope) {
     scope.end()
     // Clears the screen at once, but offers sign-in only after the answer: a late answer
     // to this call could otherwise end the next person's session.
     changedWhileSigningOut.current = false
-    setState({ name: 'signing-out' })
+    show({ name: 'signing-out' })
     // The next person starts at the beginning, not on the page this one was reading.
     void navigate('/', { replace: true })
 
+    // Never cancelled, not even when another tab reports a change: the person asked to be
+    // signed out, and stopping here could leave them signed in on a shared tablet.
     const result = await send(logout())
     if (result.ok || result.failure.kind !== 'no-connection') tellOtherTabs()
     if (changedWhileSigningOut.current) {
-      setState({ name: 'opening' })
+      show({ name: 'opening' })
       return
     }
     const done = result.ok || result.failure.kind === 'not-signed-in'
-    setState({ name: 'signed-out', reason: done ? null : 'sign-out-unconfirmed' })
+    show({ name: 'signed-out', reason: done ? null : 'sign-out-unconfirmed' })
   }
 
   switch (state.name) {
@@ -140,7 +160,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
           <PageHeading title="KindredCare can't be opened" />
           <FailureNotice
             failure={state.failure}
-            onRetry={() => setState({ name: 'opening' })}
+            onRetry={() => show({ name: 'opening' })}
           />
         </EntryScreen>
       )
@@ -177,8 +197,8 @@ function signedIn(account: Account, startedAt: number): GateState {
 }
 
 /**
- * Whether this session is the one on the screen. A sign-in answered late can have replaced
- * it, and an older session must never end or change a newer one.
+ * Whether this session is the one on the screen. Another one can have taken its place, and
+ * an older session must never end or change a newer one.
  */
 function shows(
   state: GateState,

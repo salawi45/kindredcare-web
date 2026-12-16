@@ -337,6 +337,35 @@ describe('automatic sign-out', () => {
     expect(await heading('Sign in')).toBeVisible()
   })
 
+  test('a password change called for by the answer to staying does not block the next question', async () => {
+    const api = signedInApi()
+    const user = openApp()
+    await heading('Locations')
+    await pass(13, 1)
+    api.on('GET /api/me', passwordChangeRequired)
+    api.on('POST /api/me/password', noContent)
+    await user.click(await screen.findByRole('button', { name: 'Stay signed in' }))
+
+    const title = await heading('Choose a new password')
+    // At once, not at the next check a second later.
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(title).toHaveFocus())
+    await user.type(screen.getByLabelText('Current password'), 'synthetic password 1')
+    await user.type(screen.getByLabelText('New password'), 'synthetic password 2')
+    await user.type(screen.getByLabelText('New password again'), 'synthetic password 2')
+    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await heading('Locations')
+
+    api.on('GET /api/me', () => json(200, admin))
+    const asked = api.to('GET /api/me').length
+    await pass(12, 50)
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    await pass(0, 15)
+    await user.click(await screen.findByRole('button', { name: 'Stay signed in' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(api.to('GET /api/me')).toHaveLength(asked + 1)
+  })
+
   test('a session the API already ended shows sign-in with the message', async () => {
     const api = signedInApi()
     const user = openApp()

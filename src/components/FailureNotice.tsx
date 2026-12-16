@@ -17,12 +17,20 @@ interface FailureNoticeProps {
   messages?: Partial<Record<Failure['kind'], string>>
 }
 
+/** Shows the API's own messages when it gave any, one per line, and else a fixed sentence. */
 export function FailureNotice({ failure, onRetry, messages }: FailureNoticeProps) {
   const canRetry = failure.kind === 'no-connection' || failure.kind === 'unexpected'
+  const lines =
+    failure.kind === 'invalid' && failure.violations.length > 0
+      ? failure.violations.map(({ message }) => message)
+      : [messages?.[failure.kind] ?? MESSAGES[failure.kind]]
 
   return (
     <ErrorNotice>
-      <p>{messages?.[failure.kind] ?? MESSAGES[failure.kind]}</p>
+      {lines.map((line, index) => (
+        // By position: two fields can have the same message.
+        <p key={index}>{line}</p>
+      ))}
       {canRetry && (
         <Button variant="outline" className="mt-3" onClick={onRetry}>
           Try again

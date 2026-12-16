@@ -377,6 +377,23 @@ describe('deactivating and reactivating', () => {
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent("Can't reach KindredCare.")
   })
+
+  test.each([
+    ["shows the API's message", [['active', 'Synthetic message.']], 'Synthetic message.'],
+    [
+      'without a message says so in general',
+      [],
+      'This could not be saved. Check what you entered and try again.',
+    ],
+  ] as [string, [string, string][], string][])('a refusal %s', async (_, list, message) => {
+    locationsApi().on(`PATCH ${ONE}`, () => violations(...list))
+    const user = openApp(PAGE)
+    await user.click(await screen.findByRole('button', { name: 'Deactivate' }))
+    const dialog = await screen.findByRole('alertdialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Deactivate' }))
+
+    expect((await within(dialog).findByRole('alert')).textContent).toBe(message)
+  })
 })
 
 describe('when the session changes', () => {

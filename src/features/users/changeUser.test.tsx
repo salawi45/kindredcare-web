@@ -142,7 +142,7 @@ describe('each action asks first, sends only what it changes, and shows the answ
   test.each([
     ['no connection', noConnection, "Can't reach KindredCare."],
     ['a user who is gone', () => json(404, { error: 'Not Found.' }), 'This user was not found.'],
-    ['a refusal', () => violations(['role', 'Synthetic message.']), 'This could not be saved.'],
+    ['a refusal without a message', () => violations(), 'This could not be saved.'],
   ])('%s is said in the question, which stays open', async (_, reply, message) => {
     const { api, PATCH, user, ask } = await openUser(cara)
     api.on(PATCH, reply)
@@ -155,6 +155,22 @@ describe('each action asks first, sends only what it changes, and shows the answ
     await closed()
     expect(within(await ask('Make admin')).queryByRole('alert')).not.toBeInTheDocument()
   })
+})
+
+test.each([
+  ['Make admin', 'PATCH'],
+  ['Reset password', 'RESET'],
+] as const)("%s shows the API's own messages, one per line", async (action, request) => {
+  const { api, user, ask, ...keys } = await openUser(cara)
+  api.on(keys[request], () =>
+    violations(['one', 'First synthetic message.'], ['two', 'Second synthetic message.']),
+  )
+  const dialog = await ask(action)
+  await user.click(press(dialog, action))
+
+  const alert = await within(dialog).findByRole('alert')
+  const lines = within(alert).getAllByText(/./).map(({ textContent }) => textContent)
+  expect(lines).toEqual(['First synthetic message.', 'Second synthetic message.'])
 })
 
 describe('resetting a password', () => {

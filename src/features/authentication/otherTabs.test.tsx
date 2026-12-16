@@ -179,6 +179,7 @@ describe('two tabs', () => {
     await sent(api, 'GET /api/facilities', 1)
 
     api.on('GET /api/facilities', () => json(200, [house('Seen by agent@example.test')]))
+    session.signedIn = agent
     login.answer(json(200, agent))
     await tab.page.findByText('Seen by agent@example.test')
     list.answer(notSignedIn())
@@ -186,6 +187,158 @@ describe('two tabs', () => {
     expect(tab.page.getByText('Seen by agent@example.test')).toBeVisible()
     expect(tab.container).not.toHaveTextContent('admin@example.test')
   })
+})
+
+describe('a sign-in answered after another tab changed the session', () => {
+  /** The agent's sign-in is on its way while another tab signs the admin in. */
+  async function lateSignIn() {
+    const { api, session } = browser(null)
+    const tab = openTab()
+    const login = lateAnswer()
+    api.on('POST /api/login', login.reply)
+    await signIn(tab.user, 'agent@example.test', tab.page)
+
+    const list = lateAnswer()
+    api.on('GET /api/facilities', list.reply)
+    session.signedIn = admin
+    listener.postMessage('session-changed')
+    await tab.page.findByText('admin@example.test')
+    await sent(api, 'GET /api/facilities', 1)
+    api.on('GET /api/facilities', () =>
+      json(200, [house(`Seen by ${session.signedIn?.email}`)]),
+    )
+
+    return {
+      api,
+      session,
+      tab,
+      list,
+      refuse: () => login.answer(notSignedIn()),
+      /** As the API does: the answer brings the agent's cookie, whoever was signed in. */
+      accept: () => {
+        session.signedIn = agent
+        login.answer(json(200, agent))
+      },
+    }
+  }
+
+  test('shows nobody until the API says who is signed in, then that person', async () => {
+    const { api, tab, list, accept } = await lateSignIn()
+    const me = lateAnswer()
+    api.on('GET /api/me', me.reply)
+    const asked = api.to('GET /api/me').length
+    accept()
+    // The question first: the admin's page also says "Loading…" while its list is late.
+    await sent(api, 'GET /api/me', asked + 1)
+    expect(tab.page.getByText('Loading…')).toBeVisible()
+    expect(tab.container).not.toHaveTextContent('@example.test')
+    const [adminsList] = api.to('GET /api/facilities')
+    expect(adminsList.init.signal?.aborted).toBe(true)
+
+    const seen = watch(tab)
+    me.answer(json(200, agent))
+    expect(await tab.page.findByText('Seen by agent@example.test')).toBeVisible()
+    list.answer(json(200, [house('Loaded by the admin')]))
+    await settle()
+
+    expect(tab.page.getByText('agent@example.test')).toBeVisible()
+    expect(seen().join()).not.toMatch(/Loaded by the admin|admin@example\.test/)
+    expect(api.to('GET /api/me')).toHaveLength(asked + 1)
+    expect(messages).toEqual(['session-changed'])
+  })
+
+  test('keeps the other person if the API still names them', async () => {
+    const { api, session, tab, accept } = await lateSignIn()
+    const seen = watch(tab)
+    const asked = api.to('GET /api/me').length
+    accept()
+    session.signedIn = admin
+
+    expect(await tab.page.findByText('Seen by admin@example.test')).toBeVisible()
+    await settle()
+    expect(tab.page.getByText('admin@example.test')).toBeVisible()
+    expect(seen().join()).not.toContain('agent@example.test')
+    expect(api.to('GET /api/me')).toHaveLength(asked + 1)
+    expect(messages).toEqual(['session-changed'])
+  })
+
+  test('changes nothing and tells nobody when it is refused', async () => {
+    const { api, tab, refuse } = await lateSignIn()
+    const asked = api.to('GET /api/me').length
+    const seen = watch(tab)
+    refuse()
+    await settle()
+
+    expect(seen()).toEqual([])
+    expect(tab.page.getByText('admin@example.test')).toBeVisible()
+    expect(api.to('GET /api/me')).toHaveLength(asked)
+    expect(messages).toEqual([])
+  })
+
+  test.each([
+    ['the agent', agent, 'Locations'],
+    ['nobody', null, 'Sign in'],
+  ])('waits for a sign-out on its way, then shows %s', async (_, left, title) => {
+    const { api, session, tab, accept } = await lateSignIn()
+    const logout = lateAnswer()
+    api.on('POST /api/logout', logout.reply)
+    await signOut(tab)
+    const asked = api.to('GET /api/me').length
+    const seen = watch(tab)
+    accept()
+    await settle()
+    expect(seen()).toEqual([])
+    expect(tab.page.getByText('Signing out…')).toBeVisible()
+    expect(api.to('GET /api/me')).toHaveLength(asked)
+
+    session.signedIn = left
+    logout.answer(noContent())
+    expect(await heading(tab, title)).toBeVisible()
+    expect(api.to('GET /api/me')).toHaveLength(asked + 1)
+    expect(tab.container).not.toHaveTextContent('admin@example.test')
+    if (left) expect(tab.page.getByText(left.email)).toBeVisible()
+  })
+
+  test('asks again when the question who is signed in is still open', async () => {
+    const { api, session } = browser(null)
+    const tab = openTab()
+    const login = lateAnswer()
+    api.on('POST /api/login', login.reply)
+    await signIn(tab.user, 'agent@example.test', tab.page)
+    const old = lateAnswer()
+    api.on('GET /api/me', old.reply)
+    listener.postMessage('session-changed')
+    await sent(api, 'GET /api/me', 2)
+
+    session.signedIn = agent
+    api.on('GET /api/me', () => json(200, agent))
+    const seen = watch(tab)
+    login.answer(json(200, agent))
+    // At the same moment: the app must not show the older answer, not even briefly.
+    old.answer(json(200, admin))
+    expect(await tab.page.findByText('Seen by agent@example.test')).toBeVisible()
+    await settle()
+    expect(seen().join()).not.toContain('admin@example.test')
+    expect(api.to('GET /api/me')).toHaveLength(3)
+  })
+})
+
+test('a message from another tab does not stop a sign-out on its way', async () => {
+  const { api } = browser()
+  const tab = openTab()
+  await tab.page.findByText('Seen by admin@example.test')
+  const logout = lateAnswer()
+  api.on('POST /api/logout', logout.reply)
+  await signOut(tab)
+  listener.postMessage('session-changed')
+  await settle()
+
+  const [request] = api.to('POST /api/logout')
+  expect(request.init.signal?.aborted).toBe(false)
+  expect(tab.page.getByText('Signing out…')).toBeVisible()
+  logout.answer(noContent())
+  await settle()
+  expect(api.to('POST /api/logout')).toHaveLength(1)
 })
 
 describe('no message is sent', () => {
