@@ -9,6 +9,10 @@ import { EditLocationPage } from '@/features/facilities/EditLocationPage'
 import { LocationPage } from '@/features/facilities/LocationPage'
 import { LocationsPage } from '@/features/facilities/LocationsPage'
 import { NewLocationPage } from '@/features/facilities/NewLocationPage'
+import { EditRoomPage } from '@/features/facilities/rooms/EditRoomPage'
+import { NewRoomPage } from '@/features/facilities/rooms/NewRoomPage'
+import { EditShiftPage } from '@/features/facilities/shifts/EditShiftPage'
+import { NewShiftPage } from '@/features/facilities/shifts/NewShiftPage'
 import { NewUserPage } from '@/features/users/NewUserPage'
 import { UserPage } from '@/features/users/UserPage'
 import { UsersPage } from '@/features/users/UsersPage'
@@ -36,6 +40,38 @@ function App() {
                 element={
                   <AdministratorsOnly>
                     <EditLocationPage />
+                  </AdministratorsOnly>
+                }
+              />
+              <Route
+                path="/locations/:id/rooms/new"
+                element={
+                  <AdministratorsOnly>
+                    <NewRoomPage />
+                  </AdministratorsOnly>
+                }
+              />
+              <Route
+                path="/locations/:id/rooms/:roomId/edit"
+                element={
+                  <AdministratorsOnly>
+                    <EditRoomPage />
+                  </AdministratorsOnly>
+                }
+              />
+              <Route
+                path="/locations/:id/shifts/new"
+                element={
+                  <AdministratorsOnly>
+                    <NewShiftPage />
+                  </AdministratorsOnly>
+                }
+              />
+              <Route
+                path="/locations/:id/shifts/:shiftId/edit"
+                element={
+                  <AdministratorsOnly>
+                    <EditShiftPage />
                   </AdministratorsOnly>
                 }
               />

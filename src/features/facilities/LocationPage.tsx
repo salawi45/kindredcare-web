@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { getFacility, type Facility } from '@/api/facilities'
+import { listRooms } from '@/api/rooms'
+import { listShifts } from '@/api/shifts'
 import { Detail, Details } from '@/components/Details'
 import { FailureNotice } from '@/components/FailureNotice'
 import { Loading } from '@/components/Loading'
@@ -8,6 +10,8 @@ import { Tag } from '@/components/Tag'
 import { buttonVariants } from '@/components/ui/button'
 import { ActivationButton } from '@/features/facilities/ActivationButton'
 import { LOCATION_MESSAGES } from '@/features/facilities/messages'
+import { RoomsCard } from '@/features/facilities/rooms/RoomsCard'
+import { ShiftsCard } from '@/features/facilities/shifts/ShiftsCard'
 import { timeZoneLabel } from '@/features/facilities/timeZones'
 import { useLoad } from '@/hooks/useLoad'
 import { useSession } from '@/hooks/useSession'
@@ -16,6 +20,9 @@ export function LocationPage() {
   const { id = '' } = useParams()
   const { isAdministrator } = useSession()
   const { result, retry, replace } = useLoad(getFacility(id))
+  // Asked for at the same time as the location, so a tablet waits once.
+  const rooms = useLoad(listRooms(id))
+  const shifts = useLoad(listShifts(id))
   const facility = result?.ok ? result.data : null
 
   return (
@@ -41,6 +48,8 @@ export function LocationPage() {
           <ActivationButton facility={facility} onChanged={replace} />
         </div>
       )}
+      {facility && <RoomsCard facility={facility} load={rooms} />}
+      {facility && <ShiftsCard facility={facility} load={shifts} />}
     </>
   )
 }

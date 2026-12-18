@@ -1,53 +1,19 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
-import type { Account } from '@/api/authentication'
-import type { Facility } from '@/api/facilities'
 import {
-  fakeApi,
   json,
   lateAnswer,
   noConnection,
-  noContent,
   notSignedIn,
   passwordChangeRequired,
   violations,
 } from '@/test/fakeApi'
 import { openApp, pass, settle, signIn, tabTo } from '@/test/app'
+import { house1, house2, locationsApi, ONE, PAGE } from '@/test/locations'
 import { admin, agent } from '@/test/people'
-
-const house1: Facility = {
-  id: '00000000-0000-4000-8000-0000000000a1',
-  name: 'Synthetic House 1',
-  licenseNumber: 'SYN-0001',
-  licensedBeds: 8,
-  address: '1 Synthetic Lane\nExampletown',
-  timeZone: 'America/New_York',
-  active: true,
-  createdAt: '2026-12-11T09:30:00Z',
-}
-const house2: Facility = {
-  ...house1,
-  id: '00000000-0000-4000-8000-0000000000a2',
-  name: 'Synthetic House 2',
-  licenseNumber: null,
-  licensedBeds: 1,
-  active: false,
-}
-const ONE = `/api/facilities/${house1.id}`
-const PAGE = `/locations/${house1.id}`
 
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
 const button = (name: string) => screen.getByRole('button', { name })
-
-function locationsApi(account: Account = admin) {
-  return fakeApi({
-    'GET /api/me': () => json(200, account),
-    'POST /api/logout': noContent,
-    'GET /api/facilities': () => json(200, [house1, house2]),
-    [`GET ${ONE}`]: () => json(200, house1),
-    [`GET /api/facilities/${house2.id}`]: () => json(200, house2),
-  })
-}
 
 describe('the list', () => {
   test('shows every location, and the whole row opens it', async () => {

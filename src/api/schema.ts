@@ -91,6 +91,41 @@ export interface paths {
         patch: operations["updateFacility"];
         trace?: never;
     };
+    "/api/facilities/{id}/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every shift of a location, retired ones included, sorted by start, then by name. */
+        get: operations["listFacilityShifts"];
+        put?: never;
+        /** Add a shift to a location. Administrators only. Its hours never change afterwards. */
+        post: operations["createFacilityShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/facilities/{id}/shifts/{shiftId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename a shift, change how many people it needs, retire it or bring it back. Administrators only. The hours never change: retire the shift and add a new one. Only what differs is changed. */
+        patch: operations["updateFacilityShift"];
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -123,6 +158,41 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/facilities/{id}/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every room of a location, retired ones included, sorted by name with numbers compared as numbers (Room 2 before Room 10). */
+        get: operations["listRooms"];
+        put?: never;
+        /** Add a room to a location. Administrators only. */
+        post: operations["createRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/facilities/{id}/rooms/{roomId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename a room, change its beds, retire it or bring it back. Administrators only. Only what differs is changed. */
+        patch: operations["updateRoom"];
         trace?: never;
     };
     "/api/users": {
@@ -178,6 +248,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff-members/{id}/certifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a certification a person holds or held. A renewal is a new one. Allowed for someone who left. */
+        post: operations["createCertification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff-members/{id}/certifications/{certificationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the dates of a certification, or void one entered by error. The type cannot change: void it and add another. Only what differs is changed. */
+        patch: operations["updateCertification"];
+        trace?: never;
+    };
+    "/api/certification-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All certification types, active and inactive, sorted by name. */
+        get: operations["listCertificationTypes"];
+        put?: never;
+        /** Add a certification type. */
+        post: operations["createCertificationType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/certification-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename, deactivate or reactivate. Certifications already recorded keep their type. Only what differs is changed. */
+        patch: operations["updateCertificationType"];
+        trace?: never;
+    };
+    "/api/staff-members/{id}/education": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a level of education a person has, and optionally where. A person can have several. */
+        post: operations["createEducation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff-members/{id}/education/{educationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change an education entry, or void one entered by error. Only what differs is changed. */
+        patch: operations["updateEducation"];
+        trace?: never;
+    };
     "/api/staff-members/{id}/facility-assignments": {
         parameters: {
             query?: never;
@@ -187,7 +360,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Record that a person is assigned to a location, from a first day and optionally to a last day. Administrators only. */
+        /** Record that a person is assigned to a location, from a first day and optionally to a last day. */
         post: operations["createFacilityAssignment"];
         delete?: never;
         options?: never;
@@ -208,8 +381,42 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the dates a person is assigned to a location, or void an assignment entered by error. The location cannot change: void it and add another. Administrators only. Only what differs is changed. */
+        /** Change the dates a person is assigned to a location, or void an assignment entered by error. The location cannot change: void it and add another. Only what differs is changed. */
         patch: operations["updateFacilityAssignment"];
+        trace?: never;
+    };
+    "/api/staff-members/{id}/position-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that a person holds a position, from a first day and optionally to a last day. */
+        post: operations["createPositionAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff-members/{id}/position-assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the dates a person holds a position, or void an assignment entered by error. The position cannot change: void it and add another. Only what differs is changed. */
+        patch: operations["updatePositionAssignment"];
         trace?: never;
     };
     "/api/positions": {
@@ -219,10 +426,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** All job positions, active and inactive, sorted by name. Administrators only. */
+        /** All job positions, active and inactive, sorted by name. */
         get: operations["listPositions"];
         put?: never;
-        /** Add a job position. Administrators only. */
+        /** Add a job position. */
         post: operations["createPosition"];
         delete?: never;
         options?: never;
@@ -243,7 +450,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Rename, deactivate or reactivate. Administrators only. Only what differs is changed. */
+        /** Rename, deactivate or reactivate. Only what differs is changed. */
         patch: operations["updatePosition"];
         trace?: never;
     };
@@ -254,10 +461,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Everyone, active and separated, sorted by last name, first name and id. With facilityId, from and to: only the people assigned to that location on at least one day of the period. Administrators only. */
+        /** Everyone, active and separated, sorted by last name, first name and id. With from, to and facilityId or positionId: only the people assigned to that location, or who held that position, on at least one day of the period; with both ids, on at least one same day. */
         get: operations["listStaffMembers"];
         put?: never;
-        /** Register a person, active. A rehire is a new record. Administrators only. */
+        /** Register a person, active. A rehire is a new record. Only an administrator can send an account. */
         post: operations["createStaffMember"];
         delete?: never;
         options?: never;
@@ -272,14 +479,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One staff record. Administrators only. */
+        /** One staff record. */
         get: operations["getStaffMember"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Edit a staff record, or record, correct or undo a separation. Administrators only. Only what differs is changed. */
+        /** Edit a staff record, or record, correct or undo a separation. Only what differs is changed. Only an administrator can link, replace or unlink an account, or record the separation of someone whose account is active. */
         patch: operations["updateStaffMember"];
         trace?: never;
     };
@@ -332,11 +539,79 @@ export interface components {
             /** @description false deactivates the location, true reactivates it. */
             active?: boolean | null;
         };
+        CreateFacilityShiftRequest: {
+            /**
+             * @description Unique among the active shifts of this house, ignoring case.
+             * @example Day
+             */
+            name: string;
+            /**
+             * @description Local time of the house, HH:MM, 24-hour. Never changes once added.
+             * @example 07:00
+             */
+            startsAt: string;
+            /**
+             * @description Local time of the house, HH:MM, 24-hour, different from the start. Earlier than the start means the shift ends the next day. Never changes once added.
+             * @example 19:00
+             */
+            endsAt: string;
+            /**
+             * @description How many people the shift needs, 1 to 20. Missing or null means 2.
+             * @example 2
+             */
+            peopleNeeded?: number | null;
+        };
+        /** @description Any of name, peopleNeeded and active, at least one. A field that is missing or null is left unchanged. startsAt and endsAt are always refused. */
+        UpdateFacilityShiftRequest: {
+            /**
+             * @description Unique among the active shifts of this house, ignoring case.
+             * @example Day
+             */
+            name?: string | null;
+            /**
+             * @description How many people the shift needs, 1 to 20.
+             * @example 2
+             */
+            peopleNeeded?: number | null;
+            /** @description false retires the shift and frees its name; true brings it back, if no other active shift of this house has taken the name. */
+            active?: boolean | null;
+            /** @description Always refused unless null: the hours of a shift never change. Retire it and add a new one. */
+            startsAt?: string | null;
+            /** @description Always refused unless null: the hours of a shift never change. Retire it and add a new one. */
+            endsAt?: string | null;
+        };
         ChangeOwnPasswordRequest: {
             /** Format: password */
             currentPassword: string;
             /** Format: password */
             newPassword: string;
+        };
+        CreateRoomRequest: {
+            /**
+             * @description Unique among the active rooms of this house, ignoring case.
+             * @example Room 1
+             */
+            name: string;
+            /**
+             * @description 1 or 2. Missing or null means 1.
+             * @example 1
+             */
+            beds?: number | null;
+        };
+        /** @description Any of the fields, at least one. A field that is missing or null is left unchanged. */
+        UpdateRoomRequest: {
+            /**
+             * @description Unique among the active rooms of this house, ignoring case.
+             * @example Room 1
+             */
+            name?: string | null;
+            /**
+             * @description 1 or 2.
+             * @example 2
+             */
+            beds?: number | null;
+            /** @description false retires the room and frees its name; true brings it back, if no other active room of this house has taken the name. */
+            active?: boolean | null;
         };
         CreateUserRequest: {
             /**
@@ -357,6 +632,85 @@ export interface components {
         ResetPasswordRequest: {
             /** Format: password */
             temporaryPassword: string;
+        };
+        CreateCertificationRequest: {
+            /**
+             * Format: uuid
+             * @description An active certification type. It cannot change afterwards.
+             * @example 01900000-0000-7000-8000-000000000000
+             */
+            certificationTypeId: string;
+            /**
+             * @description Optional. YYYY-MM-DD, not after today. Not compared with the hire date. Blank means not recorded.
+             * @example 2026-01-15
+             */
+            issuedOn?: string | null;
+            /**
+             * @description Optional. The last valid day, YYYY-MM-DD: not before the issue date and at most 20 years from today. It may be in the past. Blank means no expiry is recorded.
+             * @example 2028-01-31
+             */
+            expiresOn?: string | null;
+        };
+        /** @description Any of the fields, at least one. A field that is missing or null is left unchanged. */
+        UpdateCertificationRequest: {
+            /**
+             * @description YYYY-MM-DD, with the same limits as when adding. A blank value clears it.
+             * @example 2026-01-15
+             */
+            issuedOn?: string | null;
+            /**
+             * @description The last valid day, YYYY-MM-DD, with the same limits as when adding. A blank value clears it.
+             * @example 2028-01-31
+             */
+            expiresOn?: string | null;
+            /**
+             * @description true voids a certification entered by error: it disappears from every answer. Only true is accepted, and it cannot be undone.
+             * @example true
+             */
+            voided?: boolean | null;
+        };
+        CreateCertificationTypeRequest: {
+            /** @example Synthetic Certification 1 */
+            name: string;
+        };
+        /** @description name, active or both: at least one. A field that is missing or null is left unchanged. */
+        UpdateCertificationTypeRequest: {
+            /** @example Synthetic Certification 1 */
+            name?: string | null;
+            /** @description false deactivates the type, true reactivates it. Certifications already recorded keep it. */
+            active?: boolean | null;
+        };
+        CreateEducationRequest: {
+            /**
+             * @description One of: no_diploma (No high school diploma), high_school (High school diploma or GED), some_college (Some college, no degree), trade_certificate (Trade or vocational certificate), associate (Associate degree), bachelor (Bachelor's degree), master (Master's degree), doctorate (Doctorate).
+             * @example high_school
+             * @enum {string}
+             */
+            level: "no_diploma" | "high_school" | "some_college" | "trade_certificate" | "associate" | "bachelor" | "master" | "doctorate";
+            /**
+             * @description Optional, on one line. Blank means none.
+             * @example Synthetic Community College
+             */
+            institution?: string | null;
+        };
+        /** @description Any of the fields, at least one. A field that is missing or null is left unchanged. */
+        UpdateEducationRequest: {
+            /**
+             * @description One of: no_diploma (No high school diploma), high_school (High school diploma or GED), some_college (Some college, no degree), trade_certificate (Trade or vocational certificate), associate (Associate degree), bachelor (Bachelor's degree), master (Master's degree), doctorate (Doctorate).
+             * @example high_school
+             * @enum {string|null}
+             */
+            level?: "no_diploma" | "high_school" | "some_college" | "trade_certificate" | "associate" | "bachelor" | "master" | "doctorate" | null;
+            /**
+             * @description On one line. A blank value clears it.
+             * @example Synthetic Community College
+             */
+            institution?: string | null;
+            /**
+             * @description true voids an entry made by error: it disappears from every answer. Only true is accepted, and it cannot be undone.
+             * @example true
+             */
+            voided?: boolean | null;
         };
         CreateFacilityAssignmentRequest: {
             /**
@@ -396,6 +750,44 @@ export interface components {
              */
             voided?: boolean | null;
         };
+        CreatePositionAssignmentRequest: {
+            /**
+             * Format: uuid
+             * @description An active position.
+             * @example 01900000-0000-7000-8000-000000000000
+             */
+            positionId: string;
+            /**
+             * Format: date
+             * @description First day assigned, included. YYYY-MM-DD, not before the hire date, at most one year from today, and not after the separation date of someone who left.
+             * @example 2026-12-14
+             */
+            startedOn: string;
+            /**
+             * @description Optional. Last day assigned, included. YYYY-MM-DD, not before the first day, at most one year from today, and not after the separation date of someone who left. Blank means no end is recorded.
+             * @example 2026-12-31
+             */
+            endedOn?: string | null;
+        };
+        /** @description Any of the fields, at least one. A field that is missing or null is left unchanged. */
+        UpdatePositionAssignmentRequest: {
+            /**
+             * Format: date
+             * @description First day assigned, included. YYYY-MM-DD, with the same limits as when adding.
+             * @example 2026-12-14
+             */
+            startedOn?: string | null;
+            /**
+             * @description Last day assigned, included. YYYY-MM-DD, with the same limits as when adding. A blank value clears it: no end is recorded.
+             * @example 2026-12-31
+             */
+            endedOn?: string | null;
+            /**
+             * @description true voids an assignment entered by error: it disappears from every answer and frees its days. Only true is accepted, and it cannot be undone.
+             * @example true
+             */
+            voided?: boolean | null;
+        };
         CreatePositionRequest: {
             /** @example Synthetic Position 1 */
             name: string;
@@ -414,13 +806,18 @@ export interface components {
              */
             facilityId?: string | null;
             /**
+             * Format: uuid
+             * @description Only people who held this position, active or not, on at least one day of the period. Needs from and to. With facilityId, they had both on at least one same day. An unknown position gives an empty list.
+             */
+            positionId?: string | null;
+            /**
              * Format: date
-             * @description First day of the period, included. YYYY-MM-DD. Needs facilityId and to.
+             * @description First day of the period, included. YYYY-MM-DD. Needs to, and facilityId or positionId.
              */
             from?: string | null;
             /**
              * Format: date
-             * @description Last day of the period, included. YYYY-MM-DD, not before from. Needs facilityId and from.
+             * @description Last day of the period, included. YYYY-MM-DD, not before from. Needs from, and facilityId or positionId.
              */
             to?: string | null;
         };
@@ -544,6 +941,59 @@ export interface components {
             error: string;
             violations: components["schemas"]["ViolationResponse"][];
         };
+        FacilityShiftResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Day */
+            name: string;
+            /**
+             * @description Local time of the house, HH:MM, 24-hour.
+             * @example 07:00
+             */
+            startsAt: string;
+            /**
+             * @description Local time of the house, HH:MM, 24-hour.
+             * @example 19:00
+             */
+            endsAt: string;
+            /**
+             * @description true when the shift ends on the day after it starts. It still belongs to the day it starts.
+             * @example false
+             */
+            endsNextDay: boolean;
+            /**
+             * @description How many people the shift needs, 1 to 20.
+             * @example 2
+             */
+            peopleNeeded: number;
+            /** @description false means retired. Retired shifts stay listed. */
+            active: boolean;
+            /**
+             * Format: date-time
+             * @description RFC 3339, UTC.
+             * @example 2026-12-17T09:30:00Z
+             */
+            createdAt: string;
+        };
+        RoomResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Room 1 */
+            name: string;
+            /**
+             * @description 1 or 2.
+             * @example 1
+             */
+            beds: number;
+            /** @description false means retired. Retired rooms stay listed. */
+            active: boolean;
+            /**
+             * Format: date-time
+             * @description RFC 3339, UTC.
+             * @example 2026-12-17T09:30:00Z
+             */
+            createdAt: string;
+        };
         UserAccountResponse: {
             /** Format: uuid */
             id: string;
@@ -588,6 +1038,75 @@ export interface components {
             endedOn: string | null;
             /** @description Whether the person is assigned today, on the calendar of the location's time zone. Never true outside their employment. */
             current: boolean;
+        };
+        AssignedPositionResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Synthetic Position 1 */
+            name: string;
+            /** @description An inactive position keeps the assignments it has. */
+            active: boolean;
+        };
+        PositionAssignmentResponse: {
+            /** Format: uuid */
+            id: string;
+            position: components["schemas"]["AssignedPositionResponse"];
+            /**
+             * Format: date
+             * @description First day assigned, included, as recorded.
+             * @example 2026-12-14
+             */
+            startedOn: string;
+            /**
+             * Format: date
+             * @description Last day assigned, included, as recorded. null when no end is recorded: still assigned, or, for someone who left, assigned until they left.
+             * @example 2026-12-31
+             */
+            endedOn: string | null;
+            /** @description Whether the person is assigned today, by the date in UTC: a position has no time zone. Never true outside their employment. */
+            current: boolean;
+        };
+        CertificationTypeSummaryResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Synthetic Certification 1 */
+            name: string;
+            /** @description An inactive type keeps the certifications recorded with it. */
+            active: boolean;
+        };
+        CertificationResponse: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["CertificationTypeSummaryResponse"];
+            /**
+             * Format: date
+             * @description null when not recorded.
+             * @example 2026-01-15
+             */
+            issuedOn: string | null;
+            /**
+             * Format: date
+             * @description The last valid day. null when no expiry is recorded.
+             * @example 2028-01-31
+             */
+            expiresOn: string | null;
+            /** @description Whether the expiry date is before today, by the date in UTC. false when no expiry is recorded. */
+            expired: boolean;
+        };
+        EducationResponse: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description One of: no_diploma (No high school diploma), high_school (High school diploma or GED), some_college (Some college, no degree), trade_certificate (Trade or vocational certificate), associate (Associate degree), bachelor (Bachelor's degree), master (Master's degree), doctorate (Doctorate).
+             * @example high_school
+             * @enum {string}
+             */
+            level: "no_diploma" | "high_school" | "some_college" | "trade_certificate" | "associate" | "bachelor" | "master" | "doctorate";
+            /**
+             * @description null when none is recorded.
+             * @example Synthetic Community College
+             */
+            institution: string | null;
         };
         StaffMemberResponse: {
             /** Format: uuid */
@@ -635,6 +1154,26 @@ export interface components {
             createdAt: string;
             /** @description The locations this person is, was or will be assigned to, sorted by first day. Voided ones are left out. */
             facilityAssignments: components["schemas"]["FacilityAssignmentResponse"][];
+            /** @description The positions this person holds, held or will hold, sorted by first day. Voided ones are left out. */
+            positionAssignments: components["schemas"]["PositionAssignmentResponse"][];
+            /** @description The certifications this person holds or held, sorted by type name, then the latest expiry first with none recorded last. A renewal is a separate entry. Voided ones are left out. */
+            certifications: components["schemas"]["CertificationResponse"][];
+            /** @description The education of this person, in the order it was added. Voided entries are left out. */
+            education: components["schemas"]["EducationResponse"][];
+        };
+        CertificationTypeResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Synthetic Certification 1 */
+            name: string;
+            /** @description Inactive types stay listed. */
+            active: boolean;
+            /**
+             * Format: date-time
+             * @description RFC 3339, UTC.
+             * @example 2026-12-14T09:30:00Z
+             */
+            createdAt: string;
         };
         PositionResponse: {
             /** Format: uuid */
@@ -974,6 +1513,198 @@ export interface operations {
             };
         };
     };
+    listFacilityShifts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All shifts of the location. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FacilityShiftResponse"][];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this role ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No location with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createFacilityShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFacilityShiftRequest"];
+            };
+        };
+        responses: {
+            /** @description Created, active. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FacilityShiftResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this role ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No location with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, the same start and end, or another active shift of this location has this name. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    updateFacilityShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                shiftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFacilityShiftRequest"];
+            };
+        };
+        responses: {
+            /** @description The shift after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FacilityShiftResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this role ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No location with this id, or it has no shift with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, no field sent, new hours sent, or another active shift of this location has this name. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
     getHealth: {
         parameters: {
             query?: never;
@@ -1045,6 +1776,198 @@ export interface operations {
                 };
             };
             /** @description Invalid body, a wrong current password, or a new password equal to the current one. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    listRooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All rooms of the location. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomResponse"][];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this role ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No location with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description Created, active. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this role ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No location with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, or another active room of this location has this name. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    updateRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description The room after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this role ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No location with this id, or it has no room with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, no field sent, or another active room of this location has this name. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1315,6 +2238,461 @@ export interface operations {
             };
         };
     };
+    createCertification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCertificationRequest"];
+            };
+        };
+        responses: {
+            /** @description The staff record with the new certification. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No staff member with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, or an unknown or inactive certification type. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    updateCertification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                certificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCertificationRequest"];
+            };
+        };
+        responses: {
+            /** @description The staff record after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description This person has no certification with this id, or it is voided. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, or no field sent. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    listCertificationTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All certification types. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationTypeResponse"][];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createCertificationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCertificationTypeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created, active. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationTypeResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, or another type, active or not, already uses this name. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    updateCertificationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCertificationTypeRequest"];
+            };
+        };
+        responses: {
+            /** @description The type after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationTypeResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No certification type with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, no field sent, or another type, active or not, already uses this name. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    createEducation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEducationRequest"];
+            };
+        };
+        responses: {
+            /** @description The staff record with the new entry. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No staff member with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    updateEducation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                educationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEducationRequest"];
+            };
+        };
+        responses: {
+            /** @description The staff record after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description This person has no education entry with this id, or it is voided. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, or no field sent. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
     createFacilityAssignment: {
         parameters: {
             query?: never;
@@ -1348,7 +2726,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            /** @description The signed-in account must change its password first ("Password change required."). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1420,7 +2798,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            /** @description The signed-in account must change its password first ("Password change required."). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1458,6 +2836,149 @@ export interface operations {
             };
         };
     };
+    createPositionAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePositionAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description The staff record with the new assignment. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No staff member with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, an unknown or inactive position, or the person already holds this position on some of these days. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    updatePositionAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePositionAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description The staff record after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description This person has no assignment with this id, or it is voided. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, no field sent, or the person already holds this position on some of these days. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
     listPositions: {
         parameters: {
             query?: never;
@@ -1485,7 +3006,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            /** @description The signed-in account must change its password first ("Password change required."). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1527,7 +3048,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            /** @description The signed-in account must change its password first ("Password change required."). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1589,7 +3110,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            /** @description The signed-in account must change its password first ("Password change required."). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1632,9 +3153,11 @@ export interface operations {
             query?: {
                 /** @description Only people assigned to this location, active or not, on at least one day of the period. Needs from and to. An unknown location gives an empty list. */
                 facilityId?: string | null;
-                /** @description First day of the period, included. YYYY-MM-DD. Needs facilityId and to. */
+                /** @description Only people who held this position, active or not, on at least one day of the period. Needs from and to. With facilityId, they had both on at least one same day. An unknown position gives an empty list. */
+                positionId?: string | null;
+                /** @description First day of the period, included. YYYY-MM-DD. Needs to, and facilityId or positionId. */
                 from?: string | null;
-                /** @description Last day of the period, included. YYYY-MM-DD, not before from. Needs facilityId and from. */
+                /** @description Last day of the period, included. YYYY-MM-DD, not before from. Needs from, and facilityId or positionId. */
                 to?: string | null;
             };
             header?: never;
@@ -1661,7 +3184,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            /** @description An agent linking, replacing or unlinking an account, or recording the separation of someone whose account is active ("Forbidden."); or the signed-in account must change its password first ("Password change required."). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1670,7 +3193,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Only some of facilityId, from and to were sent, or one is not valid. */
+            /** @description from and to were not sent together with facilityId or positionId, or a parameter is not valid. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1712,7 +3235,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            /** @description An agent linking, replacing or unlinking an account, or recording the separation of someone whose account is active ("Forbidden."); or the signed-in account must change its password first ("Password change required."). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1770,7 +3293,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            /** @description An agent linking, replacing or unlinking an account, or recording the separation of someone whose account is active ("Forbidden."); or the signed-in account must change its password first ("Password change required."). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1823,7 +3346,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not an administrator ("Forbidden."), or the signed-in account must change its password first ("Password change required."). */
+            /** @description An agent linking, replacing or unlinking an account, or recording the separation of someone whose account is active ("Forbidden."); or the signed-in account must change its password first ("Password change required."). */
             403: {
                 headers: {
                     [name: string]: unknown;
