@@ -101,6 +101,8 @@ export function timingText({ rule, appliesTo }: Pick<Requirement, 'rule' | 'appl
       return `Every year, by ${monthAndDay(rule.month, rule.day)}`
     case 'once_on':
       return `Once, by ${shortDay(rule.dueOn)}`
+    case 'after_return':
+      return `Within ${daysText(rule.days)} of each return from the hospital`
     case 'until_expiry':
       return 'When the certificate on the staff record expires'
   }

@@ -1,8 +1,15 @@
 import type { Facility } from '@/api/facilities'
 import type {
+  AssessmentKind,
+  AssessmentOutcomes,
   Bed,
+  ComplaintSource,
+  ComplaintStepName,
   CompletionVoidReason,
   DocumentType,
+  DrillKind,
+  IncidentKind,
+  IncidentNotice,
   InspectionVerdict,
   Requirement,
   ResidentContact,
@@ -152,6 +159,61 @@ export interface InspectionRow {
   voided: boolean
 }
 
+export interface DrillRow {
+  id: string
+  shiftId: string
+  heldOn: Day
+  kind: DrillKind
+  discussionOnly: boolean
+  discussionReason: string | null
+  participantIds: string[]
+  residentCount: number
+  scenario: string
+  steps: string
+  workedWell: string
+  didNotWork: string
+  improvements: string
+  voided: boolean
+}
+
+export interface IncidentRow {
+  id: string
+  facilityId: string
+  kind: IncidentKind
+  happenedAt: string
+  knownAt: string
+  told: IncidentNotice[]
+  voided: boolean
+}
+
+export interface ComplaintRow {
+  id: string
+  facilityId: string
+  receivedFrom: ComplaintSource
+  receivedOn: Day
+  /** The day each step was done. */
+  done: Partial<Record<ComplaintStepName, Day>>
+  voided: boolean
+}
+
+export interface HospitalStayRow {
+  id: string
+  stayId: string
+  leftOn: Day
+  destination: string
+  returnedOn: Day | null
+  voided: boolean
+}
+
+export interface AssessmentRow extends AssessmentOutcomes {
+  id: string
+  residentId: string
+  kind: AssessmentKind
+  doneOn: Day
+  doneById: string
+  voided: boolean
+}
+
 /** One person on one shift on one day, with the residents they look after. */
 export interface ShiftAssignmentRow {
   id: string
@@ -211,4 +273,9 @@ export interface Store {
   inspections: InspectionRow[]
   /** The inspection used as proof of an entry, by the key of the entry. */
   proofs: Map<string, string>
+  drills: DrillRow[]
+  incidents: IncidentRow[]
+  complaints: ComplaintRow[]
+  hospitalStays: HospitalStayRow[]
+  assessments: AssessmentRow[]
 }

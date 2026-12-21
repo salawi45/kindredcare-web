@@ -13,6 +13,10 @@ const PLANNED = [
   'schedule',
   'compliance',
   'home',
+  // Drills, incidents, complaints and the inspector pack.
+  'records',
+  // Hospital stays and assessments of a resident.
+  'care',
 ] as const
 
 export type PlannedFeature = (typeof PLANNED)[number]

@@ -207,6 +207,14 @@ function entriesFor(
       return [entry('once', addDays(startsOn, rule.days))]
     case 'once_on':
       return [entry('once', rule.dueOn)]
+    case 'after_return':
+      return store.hospitalStays.flatMap(({ id, stayId, returnedOn, voided }) => {
+        const stay = store.stays.find((row) => row.id === stayId)
+        const counts = !voided && returnedOn !== null && returnedOn >= startsOn
+        if (!counts || stay?.residentId !== subject.residentId) return []
+
+        return [entry(id, addDays(returnedOn, rule.days))]
+      })
     case 'every': {
       const first = startsOn > requirement.startsOn ? startsOn : requirement.startsOn
       // A week opens when it starts. Longer periods can be looked at ahead.

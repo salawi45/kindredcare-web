@@ -22,18 +22,19 @@ interface ProofCardProps {
   onChanged: (entry: Obligation) => void
 }
 
-/** The files of an entry, and the inspection that proves it. Neither marks it done (D-047). */
+/** The files of an entry, its drills, and the inspection that proves it. None marks it done (D-047). */
 export function ProofCard({ entry, onChanged }: ProofCardProps) {
-  const { id, documents, provenBy, requirement, subject } = entry
+  const { id, documents, drills, provenBy, requirement, subject } = entry
   const [choosing, setChoosing] = useState(false)
   const ofHouse = subject.facility !== null
+  const isEmpty = documents.length === 0 && drills.length === 0 && !provenBy
 
   return (
     <CardSection
       title="Files"
       action={<ButtonLink to={`/compliance/entries/${id}/files/new`}>Add file</ButtonLink>}
     >
-      {documents.length === 0 && !provenBy && (
+      {isEmpty && (
         <CardText>
           <p className="font-semibold">No file attached</p>
           {requirement.documentTypes.length > 0 && (
@@ -43,9 +44,17 @@ export function ProofCard({ entry, onChanged }: ProofCardProps) {
           )}
         </CardText>
       )}
-      {(documents.length > 0 || provenBy) && (
+      {!isEmpty && (
         <CardRows>
           {provenBy && <InspectionRow entry={entry} inspection={provenBy} onChanged={onChanged} />}
+          {drills.map((drill) => (
+            <CardRow
+              key={drill.id}
+              to={`/records/drills/${drill.id}`}
+              title={`Drill of ${shortDay(drill.heldOn)}`}
+              detail={drill.discussionOnly ? 'Discussion only' : 'Live'}
+            />
+          ))}
           {documents.map((file) => (
             <FileRow key={file.id} file={file} />
           ))}
@@ -105,7 +114,7 @@ function InspectionRow({ entry, inspection, onChanged }: InspectionRowProps) {
               Open
             </ButtonLink>
             <Button variant="ghost" working={working && 'Removing…'} onClick={stopUsing}>
-              Don’t use it here
+              Don't use it here
             </Button>
           </>
         }
@@ -160,8 +169,7 @@ function InspectionForm({
   })
 
   return (
-    <>
-      <RecordForm form={form} saveLabel="Use it" plain>
+    <RecordForm form={form} saveLabel="Use it" onCancel={onCancel} plain>
         <div className="max-w-2xl">
           <SelectField
             form={form}
@@ -175,10 +183,6 @@ function InspectionForm({
             }))}
           />
         </div>
-      </RecordForm>
-      <Button variant="ghost" onClick={onCancel}>
-        Cancel
-      </Button>
-    </>
+    </RecordForm>
   )
 }

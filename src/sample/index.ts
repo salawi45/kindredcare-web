@@ -1,7 +1,11 @@
 import type { User } from '@/api/users'
 import { accountOf, accountRoutes, signIn } from '@/sample/routes/accounts'
+import { careRoutes } from '@/sample/routes/care'
 import { documentRoutes } from '@/sample/routes/documents'
+import { drillRoutes } from '@/sample/routes/drills'
+import { evidenceRoutes } from '@/sample/routes/evidence'
 import { houseRoutes } from '@/sample/routes/houses'
+import { incidentRoutes } from '@/sample/routes/incidents'
 import { inspectionRoutes } from '@/sample/routes/inspections'
 import { obligationRoutes } from '@/sample/routes/obligations'
 import { requirementRoutes } from '@/sample/routes/requirements'
@@ -28,6 +32,10 @@ export function createSampleApi() {
     ...obligationRoutes(store),
     ...requirementRoutes(store),
     ...inspectionRoutes(store),
+    ...careRoutes(store),
+    ...drillRoutes(store),
+    ...incidentRoutes(store),
+    ...evidenceRoutes(store),
   })
   // Signed in as an administrator at the start.
   let signedIn: User | null = store.users[0]

@@ -155,3 +155,36 @@ export function fromToday(day: Day, now: Day): string {
 export function momentText(moment: string): string {
   return new Date(moment).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
 }
+
+/** A moment as a date-and-time input takes it, on this device: "2026-12-21T15:05". */
+export function momentForInput(moment: string | number = Date.now()): string {
+  const date = new Date(moment)
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+
+  return local.toISOString().slice(0, 16)
+}
+
+/** The other way round. What is not a moment stays as it was typed, and is refused. */
+export function momentFromInput(value: string): string {
+  const time = Date.parse(value)
+
+  return Number.isNaN(time) ? value : new Date(time).toISOString()
+}
+
+/** "in 5 hours", "2 hours ago". Days once it is more than two of them. */
+export function hoursFromNow(moment: string): string {
+  const hours = (Date.parse(moment) - Date.now()) / 3_600_000
+  const size = Math.abs(hours)
+  const words =
+    size < 1
+      ? 'less than an hour'
+      : size < 48
+        ? `${Math.floor(size)} ${Math.floor(size) === 1 ? 'hour' : 'hours'}`
+        : `${Math.floor(size / 24)} days`
+
+  return hours >= 0 ? `in ${words}` : `${words} ago`
+}
+
+export function isPast(moment: string): boolean {
+  return Date.parse(moment) < Date.now()
+}

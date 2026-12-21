@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Failure } from '@/api/client'
 import { CheckList } from '@/components/CheckList'
@@ -26,6 +26,8 @@ interface RecordFormProps<Draft extends object> {
   form: RecordFormState<Draft>
   /** Where Cancel goes. Without it there is no Cancel. */
   cancelTo?: string
+  /** For a form that a button opened on the page itself: closes it. It takes the focus. */
+  onCancel?: () => void
   saveLabel?: string
   workingLabel?: string
   /** Failure wording for this kind of record. */
@@ -39,6 +41,7 @@ interface RecordFormProps<Draft extends object> {
 export function RecordForm<Draft extends object>({
   form,
   cancelTo,
+  onCancel,
   saveLabel = 'Save',
   workingLabel = 'Saving…',
   messages,
@@ -46,6 +49,12 @@ export function RecordForm<Draft extends object>({
   children,
 }: RecordFormProps<Draft>) {
   const { formRef, onSubmit, general, failure, save, working } = form
+  const opensHere = onCancel !== undefined
+
+  useEffect(() => {
+    // The button that opened it is gone, and the focus would be lost with it.
+    if (opensHere) formRef.current?.querySelector<HTMLElement>('input, select, textarea')?.focus()
+  }, [opensHere, formRef])
 
   return (
     <form
@@ -65,6 +74,11 @@ export function RecordForm<Draft extends object>({
           <Link to={cancelTo} replace className={buttonVariants({ variant: 'outline' })}>
             Cancel
           </Link>
+        )}
+        {onCancel && (
+          <Button variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
         )}
       </div>
     </form>

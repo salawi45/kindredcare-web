@@ -23,9 +23,38 @@ import { NewRoomPage } from '@/features/facilities/rooms/NewRoomPage'
 import { EditShiftPage } from '@/features/facilities/shifts/EditShiftPage'
 import { NewShiftPage } from '@/features/facilities/shifts/NewShiftPage'
 import { HomePage } from '@/features/home/HomePage'
+import {
+  EditComplaintPage,
+  NewComplaintFilePage,
+  NewComplaintPage,
+} from '@/features/records/ComplaintForms'
+import { ComplaintPage } from '@/features/records/ComplaintPage'
+import { ComplaintsPage } from '@/features/records/ComplaintsPage'
+import { EditDrillPage, NewDrillFilePage, NewDrillPage } from '@/features/records/DrillForms'
+import { DrillPage } from '@/features/records/DrillPage'
+import { DrillsPage } from '@/features/records/DrillsPage'
+import {
+  EditIncidentPage,
+  NewIncidentFilePage,
+  NewIncidentPage,
+} from '@/features/records/IncidentForms'
+import { IncidentPage } from '@/features/records/IncidentPage'
+import { IncidentsPage } from '@/features/records/IncidentsPage'
+import { InspectorPackPage } from '@/features/records/InspectorPackPage'
+import { RecordsPage } from '@/features/records/RecordsPage'
+import {
+  AssessmentPage,
+  EditAssessmentPage,
+  NewAssessmentFilePage,
+  NewAssessmentPage,
+} from '@/features/residents/AssessmentPages'
 import { ChangeRoomPage } from '@/features/residents/ChangeRoomPage'
 import { EditContactPage, NewContactPage } from '@/features/residents/ContactPages'
 import { EditResidentPage } from '@/features/residents/EditResidentPage'
+import {
+  EditHospitalStayPage,
+  NewHospitalStayPage,
+} from '@/features/residents/HospitalStayPages'
 import { HouseNotesPage } from '@/features/residents/HouseNotesPage'
 import { NewNotePage } from '@/features/residents/NewNotePage'
 import { NewResidentFilePage } from '@/features/residents/NewResidentFilePage'
@@ -94,6 +123,24 @@ export const ROUTES: AppRoute[] = [
   { path: '/residents/:id/contacts/:contactId/edit', page: EditContactPage, feature: 'contacts' },
   { path: '/residents/:id/notes/new', page: NewNotePage, feature: 'notes' },
   { path: '/residents/:id/files/new', page: NewResidentFilePage, feature: 'files' },
+  { path: '/residents/:id/hospital-stays/new', page: NewHospitalStayPage, feature: 'care' },
+  {
+    path: '/residents/:id/hospital-stays/:hospitalStayId/edit',
+    page: EditHospitalStayPage,
+    feature: 'care',
+  },
+  { path: '/residents/:id/assessments/new', page: NewAssessmentPage, feature: 'care' },
+  { path: '/residents/:id/assessments/:assessmentId', page: AssessmentPage, feature: 'care' },
+  {
+    path: '/residents/:id/assessments/:assessmentId/edit',
+    page: EditAssessmentPage,
+    feature: 'care',
+  },
+  {
+    path: '/residents/:id/assessments/:assessmentId/files/new',
+    page: NewAssessmentFilePage,
+    feature: 'care',
+  },
 
   { path: '/schedule', page: SchedulePage, feature: 'schedule' },
   { path: '/schedule/print', page: PrintWeekPage, feature: 'schedule' },
@@ -153,6 +200,29 @@ export const ROUTES: AppRoute[] = [
     path: '/compliance/inspections/:id/files/new',
     page: NewInspectionFilePage,
     feature: 'compliance',
+  },
+
+  { path: '/records', page: RecordsPage, feature: 'records' },
+  { path: '/records/drills', page: DrillsPage, feature: 'records' },
+  { path: '/records/drills/new', page: NewDrillPage, feature: 'records' },
+  { path: '/records/drills/:id', page: DrillPage, feature: 'records' },
+  { path: '/records/drills/:id/edit', page: EditDrillPage, feature: 'records' },
+  { path: '/records/drills/:id/files/new', page: NewDrillFilePage, feature: 'records' },
+  { path: '/records/incidents', page: IncidentsPage, feature: 'records' },
+  { path: '/records/incidents/new', page: NewIncidentPage, feature: 'records' },
+  { path: '/records/incidents/:id', page: IncidentPage, feature: 'records' },
+  { path: '/records/incidents/:id/edit', page: EditIncidentPage, feature: 'records' },
+  { path: '/records/incidents/:id/files/new', page: NewIncidentFilePage, feature: 'records' },
+  { path: '/records/complaints', page: ComplaintsPage, feature: 'records' },
+  { path: '/records/complaints/new', page: NewComplaintPage, feature: 'records' },
+  { path: '/records/complaints/:id', page: ComplaintPage, feature: 'records' },
+  { path: '/records/complaints/:id/edit', page: EditComplaintPage, feature: 'records' },
+  { path: '/records/complaints/:id/files/new', page: NewComplaintFilePage, feature: 'records' },
+  {
+    path: '/records/inspector-pack',
+    page: InspectorPackPage,
+    feature: 'records',
+    administratorsOnly: true,
   },
 
   { path: '/files/:id', page: FilePage, feature: 'files' },

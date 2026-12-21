@@ -119,7 +119,7 @@ function RoomBeds({ room }: { room: OccupancyRoom }) {
 }
 
 function BedRow({ bed, numbered }: { bed: OccupancyBed; numbered: boolean }) {
-  const { resident, startedOn, endedOn, nextStartsOn } = bed
+  const { resident, startedOn, endedOn, nextStartsOn, awaySince } = bed
   const label = numbered && (
     <span className="block text-[0.9rem] text-muted-foreground">{`Bed ${bed.bed}`}</span>
   )
@@ -149,6 +149,11 @@ function BedRow({ bed, numbered }: { bed: OccupancyBed; numbered: boolean }) {
       <span className="text-[0.9rem] text-muted-foreground">
         {endedOn ? `Until ${shortDay(endedOn)}` : `Since ${shortDay(startedOn ?? '')}`}
       </span>
+      {awaySince && (
+        <span className="pt-1">
+          <Tag tone="strong">At the hospital</Tag>
+        </span>
+      )}
     </Link>
   )
 }

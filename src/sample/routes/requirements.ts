@@ -30,6 +30,8 @@ export function requirementRoutes(store: Store): Routes {
       switch (type) {
         case 'after_start':
           return { type, days: numberIn(rule, 'days', 0) }
+        case 'after_return':
+          return { type, days: numberIn(rule, 'days', 1) }
         case 'every':
           return { type, period: rule.oneOf('period', PERIODS, 'Choose how often.') }
         case 'after_last':
@@ -98,6 +100,9 @@ export function requirementRoutes(store: Store): Routes {
     }
     if (read.rule.type === 'until_expiry' && appliesTo !== 'staff') {
       fields.reject('rule', 'Only staff members have certificates.')
+    }
+    if (read.rule.type === 'after_return' && appliesTo !== 'resident') {
+      fields.reject('rule', 'Only residents have hospital stays.')
     }
     fields.check()
 

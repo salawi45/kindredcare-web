@@ -60,6 +60,8 @@ export interface OccupancyBed {
   endedOn: string | null
   /** When someone else takes the bed later, their first day. */
   nextStartsOn: string | null
+  /** They are at the hospital since this day. The bed stays theirs. */
+  awaySince: string | null
 }
 
 export interface OccupancyRoom {
@@ -142,7 +144,7 @@ export type AccessClass =
 export interface DocumentType extends Named {
   accessClass: AccessClass
   /** Whose files it is offered for. Not in `DATA_MODEL.md` yet. */
-  usedFor: 'staff' | 'resident' | 'facility'
+  usedFor: 'staff' | 'resident' | 'facility' | 'drill' | 'incident' | 'complaint'
 }
 
 /** One uploaded file, described. An agent never gets one that only administrators open. */
@@ -251,6 +253,8 @@ export type RequirementRule =
   | { type: 'yearly'; month: number; day: number }
   /** Once, on a date of its own. */
   | { type: 'once_on'; dueOn: string }
+  /** So many days after each return from the hospital. */
+  | { type: 'after_return'; days: number }
 
 export type RequirementTarget = 'staff' | 'facility' | 'shift' | 'resident'
 
@@ -329,6 +333,8 @@ export interface Obligation extends ObligationSummary {
   /** null while it is open, and when a newer certificate is what made it done. */
   completion: Completion | null
   voidedCompletions: VoidedCompletion[]
+  /** The drills recorded for this shift and this period. */
+  drills: DrillSummary[]
   /** A logged inspection used as proof. It never marks the entry done. */
   provenBy: InspectionSummary | null
   /** The same item for the same person or house, at other times. */
@@ -484,4 +490,193 @@ export interface AttendanceReport {
   facility: Named
   month: string
   shifts: ScheduledShift[]
+}
+
+// Drills (M2b, D-064)
+
+export type DrillKind = 'fire' | 'disaster' | 'orientation'
+
+export interface DrillSummary {
+  id: string
+  facility: Named
+  shift: Named
+  heldOn: string
+  kind: DrillKind
+  /** Talked through, with nobody moved. */
+  discussionOnly: boolean
+}
+
+/** One drill, on one shift. The regulation asks for each of the written answers. */
+export interface Drill extends DrillSummary {
+  discussionReason: string | null
+  participants: StaffName[]
+  /** Only how many. Never who, and never why someone did not take part. */
+  residentCount: number
+  scenario: string
+  steps: string
+  workedWell: string
+  didNotWork: string
+  improvements: string
+  documents: StoredDocument[]
+  /** The entry of the same shift and period. Recording a drill never marks it done. */
+  entry: ObligationSummary | null
+}
+
+export interface NewDrill
+  extends Omit<Drill, 'id' | 'facility' | 'shift' | 'participants' | 'documents' | 'entry'> {
+  facilityShiftId: string
+  participantIds: string[]
+}
+
+// Incidents and complaints (M3b, D-064, D-065)
+
+export type IncidentKind =
+  | 'death'
+  | 'missing'
+  | 'assault'
+  | 'injury_or_fall'
+  | 'abuse_or_neglect'
+  | 'treatment_error'
+  | 'entrapment'
+  | 'emergency'
+
+/** Who can be told. A fixed list, so no name is ever typed. */
+export type IncidentRecipient =
+  | 'family'
+  | 'doctor'
+  | 'delegating_nurse'
+  | 'manager'
+  | 'state'
+  | 'police'
+  | 'ombudsman'
+  | 'adult_protection'
+
+export interface IncidentSummary {
+  id: string
+  facility: Named
+  kind: IncidentKind
+  happenedAt: string
+  /** The 24 hours count from here. */
+  knownAt: string
+  reportDueAt: string
+  /** When the first report was uploaded. null until then. */
+  reportedAt: string | null
+}
+
+/** The times and the report. What happened stays in the report (hard rule 15). */
+export interface Incident extends IncidentSummary {
+  documents: StoredDocument[]
+  told: IncidentNotice[]
+}
+
+export interface IncidentNotice {
+  id: string
+  recipient: IncidentRecipient
+  toldAt: string
+}
+
+export interface NewIncident {
+  facilityId: string
+  kind: IncidentKind
+  happenedAt: string
+  knownAt: string
+}
+
+export type ComplaintSource = 'resident' | 'family' | 'staff'
+
+export type ComplaintStepName = 'answer' | 'investigation' | 'written_result'
+
+export interface ComplaintStep {
+  name: ComplaintStepName
+  dueOn: string
+  doneOn: string | null
+}
+
+export interface ComplaintSummary {
+  id: string
+  facility: Named
+  receivedFrom: ComplaintSource
+  receivedOn: string
+  steps: ComplaintStep[]
+}
+
+export interface Complaint extends ComplaintSummary {
+  documents: StoredDocument[]
+}
+
+export interface NewComplaint {
+  facilityId: string
+  receivedFrom: ComplaintSource
+  receivedOn: string
+}
+
+// Hospital stays and assessments of a resident (M3b, D-064)
+
+/** Away at the hospital. The stay and the room go on. */
+export interface HospitalStay {
+  id: string
+  leftOn: string
+  destination: string
+  /** null while they are away. */
+  returnedOn: string | null
+  /** The assessment asked for after the return. null while they are away. */
+  entry: ObligationSummary | null
+}
+
+export type NewHospitalStay = Omit<HospitalStay, 'id' | 'entry'>
+
+export type AssessmentKind =
+  | 'full'
+  | 'six_month_review'
+  | 'nurse_visit'
+  | 'medication_review'
+  | 'after_hospital'
+
+/** Outcomes only. Everything else stays on the signed form. */
+export interface AssessmentOutcomes {
+  levelOfCare: 1 | 2 | 3
+  awakeAtNight: boolean
+  medication: 'alone' | 'with_help' | 'given_by_staff'
+  decisionCapacity: 'own_decisions' | 'some_decisions' | 'someone_else'
+}
+
+export interface AssessmentSummary extends AssessmentOutcomes {
+  id: string
+  kind: AssessmentKind
+  doneOn: string
+  doneBy: StaffName
+}
+
+export interface Assessment extends AssessmentSummary {
+  resident: ResidentName
+  documents: StoredDocument[]
+}
+
+export interface NewAssessment extends Omit<AssessmentSummary, 'id' | 'doneBy'> {
+  doneById: string
+}
+
+// The pack for an inspector (M2b, D-034). Administrators only.
+
+export type EvidenceScope = 'facility' | 'staff' | 'resident' | 'requirement'
+
+/** What a pack is about, and the days it covers. */
+export interface EvidenceRequest {
+  scope: EvidenceScope
+  id: string
+  from: string
+  to: string
+}
+
+export interface EvidenceFile {
+  document: StoredDocument
+  /** The record it is on: "Fire drill, Quarter 4, 2026: House I, Night shift". */
+  about: string
+}
+
+/** A pack that was made. It is removed after 24 hours. */
+export interface EvidenceExport {
+  id: string
+  fileCount: number
+  expiresAt: string
 }

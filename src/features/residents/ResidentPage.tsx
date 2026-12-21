@@ -1,7 +1,9 @@
 import { useLocation, useParams } from 'react-router'
+import { listAssessments } from '@/api/assessments'
 import { listContacts } from '@/api/contacts'
 import { listDocuments } from '@/api/documents'
 import { listFacilities } from '@/api/facilities'
+import { listHospitalStays } from '@/api/hospitalStays'
 import { listNotes } from '@/api/notes'
 import { listObligationsOf } from '@/api/obligations'
 import { listRoomAssignments } from '@/api/occupancy'
@@ -14,7 +16,9 @@ import { FilesCard } from '@/components/FilesCard'
 import { Notice } from '@/components/Notice'
 import { ButtonLink, PageTop } from '@/components/PageTop'
 import { Tag } from '@/components/Tag'
+import { AssessmentsCard } from '@/features/residents/AssessmentsCard'
 import { ContactsCard } from '@/features/residents/ContactsCard'
+import { HospitalStaysCard } from '@/features/residents/HospitalStaysCard'
 import type { NotSaved } from '@/features/residents/NewResidentPage'
 import { NotesCard } from '@/features/residents/NotesCard'
 import { StayCard } from '@/features/residents/StayCard'
@@ -41,9 +45,13 @@ export function ResidentPage() {
   const notes = useLoad(shows('notes') ? listNotes(id) : null)
   const files = useLoad(shows('files') ? listDocuments('residents', id) : null)
   const due = useLoad(shows('due') ? listObligationsOf({ residentId: id }) : null)
+  const hospitalStays = useLoad(shows('care') ? listHospitalStays(id) : null)
+  const assessments = useLoad(shows('care') ? listAssessments(id) : null)
   const person = resident.result?.ok ? resident.result.data : null
   const house = person?.openStay?.facility
   const houseRooms = useLoad(house && shows('rooms-and-beds') ? listRooms(house.id) : null)
+  const isAway =
+    hospitalStays.result?.ok && hospitalStays.result.data.some(({ returnedOn }) => !returnedOn)
   const today = todayAt(houses.result?.ok ? houses.result.data : [], house?.id)
 
   return (
@@ -51,7 +59,12 @@ export function ResidentPage() {
       <PageTop
         title="Resident"
         heading={person ? nameOf(person) : undefined}
-        tags={person && person.openStay === null && <Tag>Past resident</Tag>}
+        tags={
+          <>
+            {person && person.openStay === null && <Tag>Past resident</Tag>}
+            {isAway && <Tag tone="strong">At the hospital</Tag>}
+          </>
+        }
       >
         {person && <ButtonLink to={`/residents/${id}/edit`}>Edit</ButtonLink>}
       </PageTop>
@@ -68,6 +81,7 @@ export function ResidentPage() {
                   houseRooms={houseRooms.result?.ok ? houseRooms.result.data : []}
                   today={today}
                 />
+                {shows('care') && <HospitalStaysCard resident={loaded} load={hospitalStays} />}
                 {shows('contacts') && <ContactsCard residentId={id} load={contacts} />}
                 {shows('due') && <DueCard load={due} />}
               </div>
@@ -75,6 +89,7 @@ export function ResidentPage() {
                 {shows('notes') && (
                   <NotesCard resident={loaded} load={notes} onChanged={notes.replace} />
                 )}
+                {shows('care') && <AssessmentsCard residentId={id} load={assessments} />}
                 {shows('files') && (
                   <FilesCard load={files} addTo={`/residents/${id}/files/new`} />
                 )}

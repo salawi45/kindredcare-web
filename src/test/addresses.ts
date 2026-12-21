@@ -21,6 +21,10 @@ const RECORDS: Record<string, Find> = {
   '/residents/:id/stays/:stayId': () => ({ id: stayId(1) }),
   '/residents/:id/contacts/:contactId': ({ contacts }) =>
     contacts.find((contact) => contact.residentId === RESIDENT),
+  '/residents/:id/hospital-stays/:hospitalStayId': ({ hospitalStays }) =>
+    hospitalStays.find((stay) => stay.stayId === stayId(1)),
+  '/residents/:id/assessments/:assessmentId': ({ assessments }) =>
+    assessments.find((assessment) => assessment.residentId === RESIDENT),
   '/schedule/:facilityId': ({ facilities }) => facilities[0],
   // Not a record: the day of the shift that opens.
   '/schedule/:facilityId/:day': () => ({ id: today() }),
@@ -35,6 +39,9 @@ const RECORDS: Record<string, Find> = {
   '/compliance/entries/:id': (store) => ({ id: openEntryId(store) }),
   '/compliance/items/:id': ({ requirements }) => requirements[0],
   '/compliance/inspections/:id': ({ inspections }) => inspections[0],
+  '/records/drills/:id': ({ drills }) => drills[0],
+  '/records/incidents/:id': ({ incidents }) => incidents[0],
+  '/records/complaints/:id': ({ complaints }) => complaints[0],
   '/files/:id': ({ documents }) =>
     documents.find(({ owner }) => owner === `resident:${RESIDENT}`),
   '/locations/:id': ({ facilities }) => facilities[0],

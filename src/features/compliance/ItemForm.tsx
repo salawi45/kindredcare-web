@@ -117,6 +117,9 @@ function timings(appliesTo: string): Option[] {
     ...(appliesTo === 'staff'
       ? [{ value: 'until_expiry', label: 'When a certificate expires' }]
       : []),
+    ...(appliesTo === 'resident'
+      ? [{ value: 'after_return', label: 'After each return from the hospital' }]
+      : []),
   ]
 }
 
@@ -132,7 +135,7 @@ function draftOf(item: Requirement | undefined) {
     positionIds: item?.positions.map(({ id }) => id) ?? [],
     facilityIds: item?.facilities.map(({ id }) => id) ?? [],
     rule: (rule ? (rule.type === 'every' ? rule.period : rule.type) : '') as string,
-    days: text(rule?.type === 'after_start' || rule?.type === 'after_last' ? rule.days : undefined),
+    days: text(rule && 'days' in rule ? rule.days : undefined),
     firstDays: text(rule?.type === 'after_last' ? rule.firstDays : undefined),
     month: text(rule?.type === 'yearly' ? rule.month : undefined, '1'),
     day: text(rule?.type === 'yearly' ? rule.day : undefined),
@@ -163,7 +166,7 @@ function check(draft: Draft): Violation[] {
   const number = (field: 'days' | 'firstDays' | 'day', message: string) => {
     if (!WHOLE_NUMBER.test(draft[field].trim())) problems.push({ field, message })
   }
-  if (rule === 'after_start' || rule === 'after_last') number('days', 'Enter a number of days.')
+  if (['after_start', 'after_last', 'after_return'].includes(rule)) number('days', 'Enter a number of days.')
   if (rule === 'after_last') number('firstDays', 'Enter a number of days.')
   if (rule === 'yearly') number('day', 'Enter a day of the month.')
 
@@ -176,6 +179,8 @@ function ruleOf(draft: Draft): RequirementRule {
       return { type: 'after_start', days: Number(draft.days) }
     case 'after_last':
       return { type: 'after_last', days: Number(draft.days), firstDays: Number(draft.firstDays) }
+    case 'after_return':
+      return { type: 'after_return', days: Number(draft.days) }
     case 'yearly':
       return { type: 'yearly', month: Number(draft.month), day: Number(draft.day) }
     case 'once_on':
@@ -210,7 +215,7 @@ const USED_FOR: Record<RequirementTarget, DocumentType['usedFor']> = {
   staff: 'staff',
   resident: 'resident',
   facility: 'facility',
-  shift: 'facility',
+  shift: 'drill',
 }
 
 const asOptions = (rows: { id: string; name: string }[]) =>
@@ -242,7 +247,7 @@ function ItemForm({ item, lists }: { item?: Requirement; lists: Lists }) {
       // What only fitted the last choice goes away with it.
       if (name === 'appliesTo') {
         form.set('documentTypeIds', [])
-        if (value !== 'staff' && rule === 'until_expiry') form.set('rule', '')
+        if (rule === 'until_expiry' || rule === 'after_return') form.set('rule', '')
       }
     },
   }
@@ -333,6 +338,8 @@ function TimingFields({ form, target, types }: TimingFieldsProps) {
       return (
         <TextField form={form} name="days" type="number" label={`Days after ${STARTS[target]}`} />
       )
+    case 'after_return':
+      return <TextField form={form} name="days" type="number" label="Days after the return" />
     case 'after_last':
       return (
         <>

@@ -1,5 +1,7 @@
+import { seedAssessments, seedHospitalStays } from '@/sample/seed/care'
 import { seedHouses } from '@/sample/seed/houses'
 import { seedInspections } from '@/sample/seed/inspections'
+import { seedComplaints, seedDrills, seedIncidents } from '@/sample/seed/records'
 import { seedRequirements } from '@/sample/seed/requirements'
 import { seedResidents } from '@/sample/seed/residents'
 import { seedSchedule } from '@/sample/seed/schedule'
@@ -37,14 +39,24 @@ export function newStore(): Store {
     entryNotes: [],
     inspections: [],
     proofs: new Map(),
+    drills: [],
+    incidents: [],
+    complaints: [],
+    hospitalStays: [],
+    assessments: [],
   }
   const now = today()
   seedHouses(store)
   seedStaff(store, now)
   seedResidents(store, now)
   seedSchedule(store, now)
+  seedHospitalStays(store, now)
   seedRequirements(store, now)
   seedInspections(store, now)
+  seedAssessments(store)
+  seedDrills(store, now)
+  seedIncidents(store)
+  seedComplaints(store, now)
 
   return store
 }

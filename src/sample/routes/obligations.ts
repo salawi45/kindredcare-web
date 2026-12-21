@@ -11,6 +11,8 @@ import { Fields } from '@/sample/fields'
 import { newId } from '@/sample/ids'
 import { entriesOfMonth, entriesUntil, isSameLine, type Entry } from '@/sample/obligations'
 import { readDocument, storeDocument } from '@/sample/routes/documents'
+import { assessmentsOf } from '@/sample/routes/care'
+import { drillsOf, drillSummary } from '@/sample/routes/drills'
 import { inspectionSummary } from '@/sample/routes/inspections'
 import { created, forbidden, found, invalid, type Call, type Routes } from '@/sample/server'
 import type { CompletionRow, RequirementRow, Store } from '@/sample/store'
@@ -81,6 +83,7 @@ export function obligationRoutes(store: Store): Routes {
   function view(entry: Entry, isAdministrator: boolean): Obligation {
     const restricted = isMedical(entry) && !isAdministrator
     const proof = store.proofs.get(entry.key)
+    const drills = drillsOf(store, entry)
     const others = allEntries()
       .filter((other) => other.key !== entry.key && isSameLine(other, entry))
       .filter(({ dueOn }) => dueOn <= addDays(today(), 100))
@@ -90,7 +93,17 @@ export function obligationRoutes(store: Store): Routes {
       ...entrySummary(store, entry),
       requirement: requirementView(store, entry.requirement),
       restricted,
-      documents: restricted ? [] : documentsOf(store, `entry:${entry.key}`, isAdministrator),
+      // The signed page of a drill or an assessment is uploaded once, there, and shows here too.
+      documents: restricted
+        ? []
+        : [
+            ...documentsOf(store, `entry:${entry.key}`, isAdministrator),
+            ...[
+              ...drills.map(({ id }) => `drill:${id}`),
+              ...assessmentsOf(store, entry).map(({ id }) => `assessment:${id}`),
+            ].flatMap((owner) => documentsOf(store, owner, isAdministrator)),
+          ],
+      drills: drills.map((drill) => drillSummary(store, drill)),
       notes: restricted
         ? []
         : store.entryNotes

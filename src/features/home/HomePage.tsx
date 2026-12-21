@@ -46,7 +46,7 @@ function Today({ houses, dashboard }: { houses: Facility[]; dashboard: Dashboard
       {withoutPosition.length > 0 && (
         <CardSection title="Active staff with no position">
           <p className="px-5 pb-4 text-muted-foreground">
-            Some items are asked by position, so these people don’t get them yet.
+            Some items are asked by position, so these people don't get them yet.
           </p>
           <CardRows>
             {withoutPosition.map((person) => (

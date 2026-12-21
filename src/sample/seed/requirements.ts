@@ -55,6 +55,7 @@ const ITEMS: Item[] = [
   // Each resident
   { name: 'Service plan', description: 'Within 30 days of moving in, then reviewed every 6 months.', area: 'resident', appliesTo: 'resident', rule: { type: 'after_last', days: 182, firstDays: 30 }, documents: ['Service plan'], source: 'regulation', citation: 'COMAR 10.07.14.28' },
   { name: '45-day nurse visit', description: 'The delegating nurse sees the resident at the house.', area: 'resident', appliesTo: 'resident', rule: { type: 'after_last', days: 45, firstDays: 45 }, documents: ['Signed assessment'], source: 'regulation', citation: 'COMAR 10.07.14.21C' },
+  { name: 'Assessment after a hospital stay', description: 'A new assessment within 48 hours of coming back.', area: 'resident', appliesTo: 'resident', rule: { type: 'after_return', days: 2 }, documents: ['Signed assessment'], source: 'regulation' },
   { name: 'Weekly care note', description: 'At least one care note written during the week.', area: 'resident', appliesTo: 'resident', rule: { type: 'every', period: 'week' }, source: 'regulation', citation: 'COMAR 10.07.14.29D' },
 ]
 
@@ -148,6 +149,7 @@ function doneDayOf(entry: Entry, open: Entry[], today: Day): Day | null {
   if (dueOn >= today) {
     // The payroll report of a month exists only once the month is over.
     if (requirement.id === requirementId('Attendance')) return null
+    if (rule.type === 'after_return') return null
     if (late !== undefined || rule.type === 'after_last' || pick(5, key) >= 2) return null
 
     return addDays(today, -pick(3, key))
@@ -164,6 +166,9 @@ function doneDayOf(entry: Entry, open: Entry[], today: Day): Day | null {
     )
     if (!laterOne) return null
   }
+
+  // Not before the return it follows.
+  if (rule.type === 'after_return') return addDays(dueOn, -1)
 
   return addDays(dueOn, -(rule.type === 'every' ? 1 + pick(3, key) : 2 + pick(9, key)))
 }

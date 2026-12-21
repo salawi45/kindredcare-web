@@ -110,7 +110,6 @@ function addPerson(store: Store, today: Day, person: Person, number: number): vo
     addNote(store, `admission-${number}`, stay, 'admission', admittedOn, ADMISSION[number % ADMISSION.length], admittedOn, ADMIN)
   }
   addSampleDocument(store, `resident:${id}`, 'Resident agreement', admittedOn)
-  addSampleDocument(store, `resident:${id}`, 'Signed assessment', addDays(admittedOn, -6))
   if (number % 3 === 0) addSampleDocument(store, `resident:${id}`, 'MOLST form', admittedOn)
   if (number % 4 === 1) addSampleDocument(store, `resident:${id}`, 'Authority paper', admittedOn)
 }

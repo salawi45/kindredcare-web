@@ -2,6 +2,7 @@ import {
   CalendarDaysIcon,
   ClipboardCheckIcon,
   EllipsisIcon,
+  FolderOpenIcon,
   HouseIcon,
   IdCardIcon,
   KeyRoundIcon,
@@ -36,6 +37,7 @@ const ENTRIES: MenuEntry[] = [
   { path: '/schedule', label: 'Schedule', icon: CalendarDaysIcon, feature: 'schedule' },
   { path: '/staff', label: 'Staff', icon: IdCardIcon },
   { path: '/compliance', label: 'Compliance', icon: ClipboardCheckIcon, feature: 'compliance' },
+  { path: '/records', label: 'Records', icon: FolderOpenIcon, feature: 'records' },
   { path: '/locations', label: 'Locations', icon: MapPinIcon },
   { path: '/users', label: 'Users', icon: KeyRoundIcon, administratorsOnly: true },
 ]
