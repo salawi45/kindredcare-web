@@ -2,6 +2,7 @@ import { ROUTES, type AppRoute } from '@/routes'
 import { residentId, stayId } from '@/sample/seed/residents'
 import { staffId } from '@/sample/seed/staff'
 import type { Store } from '@/sample/store'
+import { today } from '@/sample/views'
 
 /** A resident with contacts, notes and files, and a caregiver with a warning. */
 const RESIDENT = residentId(1)
@@ -18,6 +19,10 @@ const RECORDS: Record<string, Find> = {
   '/residents/:id/stays/:stayId': () => ({ id: stayId(1) }),
   '/residents/:id/contacts/:contactId': ({ contacts }) =>
     contacts.find((contact) => contact.residentId === RESIDENT),
+  '/schedule/:facilityId': ({ facilities }) => facilities[0],
+  // Not a record: the day of the shift that opens.
+  '/schedule/:facilityId/:day': () => ({ id: today() }),
+  '/schedule/:facilityId/:day/:shiftId': ({ shifts }) => shifts[0],
   '/staff/:id': () => ({ id: CAREGIVER }),
   '/staff/positions/:entryId': ({ positions }) => positions[0],
   '/staff/certification-types/:entryId': ({ certificationTypes }) => certificationTypes[0],

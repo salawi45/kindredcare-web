@@ -279,3 +279,95 @@ export interface Requirement {
   validatedOn: string | null
   active: boolean
 }
+
+// The staff schedule (M2-T06, M2-T14, D-060, D-066, D-068)
+
+/** A shift of a house, as the schedule shows it. */
+export interface ShiftHours extends Named {
+  /** `HH:MM`, in the house's own time. */
+  startsAt: string
+  endsAt: string
+  endsNextDay: boolean
+  peopleNeeded: number
+}
+
+/** One person on one shift on one day. */
+export interface ShiftAssignment {
+  id: string
+  staffMember: StaffName
+  /** What they are on that day. */
+  positions: Named[]
+  givesCare: boolean
+  /** The houses they are assigned to that day. */
+  houses: Named[]
+  /** Their last day was before this one, so they count as a gap. */
+  inactive: boolean
+  /** On the schedule before the shift started. */
+  planned: boolean
+  /** null until someone marks it, once the shift has started. */
+  worked: boolean | null
+  /** The assignment of the person they came instead of. */
+  replacesId: string | null
+}
+
+/** One shift on one day. It never names a resident: only how many have no caregiver. */
+export interface ScheduledShift {
+  shift: ShiftHours
+  /** The day it starts. A night shift belongs to the evening it starts. */
+  day: string
+  started: boolean
+  people: ShiftAssignment[]
+  /** People who give care and are expected, or came. */
+  caregivers: number
+  /** Whether one of them has a current certificate of the kind each shift needs, such as CPR. */
+  hasCertificate: boolean
+  residentsWithoutCaregiver: number
+}
+
+export interface Schedule {
+  facility: Named
+  from: string
+  to: string
+  shifts: ScheduledShift[]
+}
+
+/** A resident on one shift, and who looks after them. */
+export interface ShiftResident {
+  resident: ResidentName
+  /** "Room 2, bed 1". null when they have no room yet. */
+  room: string | null
+  shiftAssignmentId: string | null
+}
+
+/** One shift with its residents. Opening it is reading a list of residents. */
+export interface ShiftPlan extends ScheduledShift {
+  facility: Named
+  residents: ShiftResident[]
+}
+
+export interface NewShiftAssignment {
+  facilityShiftId: string
+  worksOn: string
+  staffMemberId: string
+  /** The assignment of someone who did not work. */
+  replacesId: string | null
+}
+
+/** What happened when a week was copied. */
+export interface ScheduleCopy {
+  copied: number
+  /** People who could not be put on the same shift. */
+  leftOut: {
+    staffMember: StaffName
+    shift: Named
+    day: string
+    reason: 'inactive' | 'other_shift' | 'retired_shift'
+  }[]
+}
+
+/** Every shift of a month that has started, with who was planned and who worked. */
+export interface AttendanceReport {
+  facility: Named
+  month: string
+  shifts: ScheduledShift[]
+}

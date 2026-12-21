@@ -4,6 +4,7 @@ import { documentRoutes } from '@/sample/routes/documents'
 import { houseRoutes } from '@/sample/routes/houses'
 import { obligationRoutes } from '@/sample/routes/obligations'
 import { residentRoutes } from '@/sample/routes/residents'
+import { scheduleRoutes } from '@/sample/routes/schedule'
 import { staffRoutes } from '@/sample/routes/staff'
 import { newStore } from '@/sample/seed'
 import { compile, FileContent, match, Refusal, Reply } from '@/sample/server'
@@ -21,6 +22,7 @@ export function createSampleApi() {
     ...staffRoutes(store),
     ...residentRoutes(store),
     ...documentRoutes(store),
+    ...scheduleRoutes(store),
     ...obligationRoutes(store),
   })
   // Signed in as an administrator at the start.

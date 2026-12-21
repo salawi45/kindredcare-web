@@ -27,6 +27,14 @@ export function openTab() {
   return { container, page: within(container), user: setUpUser() }
 }
 
+/** Goes to another address in the same app, so what was changed is still there. */
+export function goTo(address: string) {
+  act(() => {
+    window.history.pushState(null, '', address)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
+}
+
 type User = ReturnType<typeof openApp>
 
 export async function signIn(

@@ -1,4 +1,5 @@
 import {
+  CalendarDaysIcon,
   EllipsisIcon,
   IdCardIcon,
   KeyRoundIcon,
@@ -29,6 +30,7 @@ interface MenuEntry {
 /** The whole menu, in order. */
 const ENTRIES: MenuEntry[] = [
   { path: '/residents', label: 'Residents', icon: UsersRoundIcon },
+  { path: '/schedule', label: 'Schedule', icon: CalendarDaysIcon, feature: 'schedule' },
   { path: '/staff', label: 'Staff', icon: IdCardIcon },
   { path: '/locations', label: 'Locations', icon: MapPinIcon },
   { path: '/users', label: 'Users', icon: KeyRoundIcon, administratorsOnly: true },

@@ -20,7 +20,7 @@ export function Tag({ tone = 'neutral', children }: TagProps) {
   return (
     <span
       className={cn(
-        'rounded-lg border px-2.5 py-0.5 text-[0.9rem] font-semibold',
+        'inline-block rounded-lg border px-2.5 py-0.5 text-[0.9rem] font-semibold',
         TONES[tone],
       )}
     >

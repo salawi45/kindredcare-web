@@ -20,6 +20,10 @@ import { ResidentPage } from '@/features/residents/ResidentPage'
 import { ResidentsPage } from '@/features/residents/ResidentsPage'
 import { RoomsAndBedsPage } from '@/features/residents/RoomsAndBedsPage'
 import { EditStayPage, EndStayPage, NewStayPage } from '@/features/residents/StayPages'
+import { AttendancePage } from '@/features/schedule/AttendancePage'
+import { PrintWeekPage } from '@/features/schedule/PrintWeekPage'
+import { SchedulePage } from '@/features/schedule/SchedulePage'
+import { ShiftPage } from '@/features/schedule/ShiftPage'
 import {
   EditHousePage,
   EditPositionPage,
@@ -74,6 +78,16 @@ export const ROUTES: AppRoute[] = [
   { path: '/residents/:id/contacts/:contactId/edit', page: EditContactPage, feature: 'contacts' },
   { path: '/residents/:id/notes/new', page: NewNotePage, feature: 'notes' },
   { path: '/residents/:id/files/new', page: NewResidentFilePage, feature: 'files' },
+
+  { path: '/schedule', page: SchedulePage, feature: 'schedule' },
+  { path: '/schedule/print', page: PrintWeekPage, feature: 'schedule' },
+  {
+    path: '/schedule/attendance',
+    page: AttendancePage,
+    feature: 'schedule',
+    administratorsOnly: true,
+  },
+  { path: '/schedule/:facilityId/:day/:shiftId', page: ShiftPage, feature: 'schedule' },
 
   { path: '/staff', page: StaffPage },
   { path: '/staff/new', page: NewStaffPage },

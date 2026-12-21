@@ -33,18 +33,18 @@ export function AppFrame({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] max-md:pb-20 md:grid-cols-[6.5rem_minmax(0,1fr)]">
+    <div className="grid min-h-dvh print:block grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] max-md:pb-20 md:grid-cols-[6.5rem_minmax(0,1fr)]">
       <a
         href="#content"
         onClick={skipToContent}
         className={cn(
           buttonVariants({ variant: 'outline' }),
-          'fixed top-2 left-2 z-20 not-focus:-translate-y-[200%]',
+          'fixed top-2 left-2 z-20 not-focus:-translate-y-[200%] print:hidden',
         )}
       >
         Skip to content
       </a>
-      <header className="flex items-center gap-1.5 border-b bg-card py-1.5 pr-1.5 pl-4 md:col-span-2 md:gap-2 md:pr-4 md:pl-6">
+      <header className="flex items-center print:hidden gap-1.5 border-b bg-card py-1.5 pr-1.5 pl-4 md:col-span-2 md:gap-2 md:pr-4 md:pl-6">
         <div className="mr-auto flex flex-col items-start gap-x-3 md:flex-row md:items-center">
           <p className="text-lg/6 font-bold">KindredCare</p>
           <SampleTag />

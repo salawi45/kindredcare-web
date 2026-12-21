@@ -38,7 +38,7 @@ describe('the normal app', () => {
     expect(links.filter((href) => planned.includes(href.split('?')[0]))).toEqual([])
   })
 
-  test.each([...isPlanned.map(({ path }) => path), '/home', '/schedule', '/compliance', '/records'])(
+  test.each([...isPlanned.map(({ path }) => path), '/home', '/compliance', '/records'])(
     '%s is not one of its pages',
     async (path) => {
       const { store } = startNormalApp()

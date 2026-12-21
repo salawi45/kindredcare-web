@@ -1,6 +1,7 @@
 import { seedHouses } from '@/sample/seed/houses'
 import { seedRequirements } from '@/sample/seed/requirements'
 import { seedResidents } from '@/sample/seed/residents'
+import { seedSchedule } from '@/sample/seed/schedule'
 import { seedStaff } from '@/sample/seed/staff'
 import type { Store } from '@/sample/store'
 import { today } from '@/sample/views'
@@ -28,6 +29,7 @@ export function newStore(): Store {
     notes: [],
     documentTypes: [],
     documents: [],
+    shiftAssignments: [],
     requirements: [],
     completions: [],
   }
@@ -35,6 +37,7 @@ export function newStore(): Store {
   seedHouses(store)
   seedStaff(store, now)
   seedResidents(store, now)
+  seedSchedule(store, now)
   seedRequirements(store, now)
 
   return store

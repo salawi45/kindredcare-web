@@ -129,6 +129,19 @@ export interface CompletionRow {
   voided: boolean
 }
 
+/** One person on one shift on one day, with the residents they look after. */
+export interface ShiftAssignmentRow {
+  id: string
+  staffMemberId: string
+  shiftId: string
+  worksOn: Day
+  planned: boolean
+  worked: boolean | null
+  replacesId: string | null
+  residentIds: string[]
+  voided: boolean
+}
+
 export type RequirementRow = Omit<
   Requirement,
   'positions' | 'facilities' | 'documentTypes'
@@ -161,6 +174,7 @@ export interface Store {
   notes: NoteRow[]
   documentTypes: DocumentType[]
   documents: DocumentRow[]
+  shiftAssignments: ShiftAssignmentRow[]
   requirements: RequirementRow[]
   completions: CompletionRow[]
 }
