@@ -22,8 +22,8 @@ const KINDS: IncidentKind[] = [
   'injury_or_fall',
   'abuse_or_neglect',
   'treatment_error',
-  'entrapment',
   'emergency',
+  'serious_harm',
 ]
 
 const RECIPIENTS: IncidentRecipient[] = [

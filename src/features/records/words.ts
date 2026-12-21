@@ -51,9 +51,9 @@ export const INCIDENT_KINDS = [
   { value: 'treatment_error', label: 'Medication or treatment error' },
   { value: 'abuse_or_neglect', label: 'Abuse, neglect or exploitation' },
   { value: 'assault', label: 'Assault with an injury' },
-  { value: 'entrapment', label: 'Entrapment' },
   { value: 'emergency', label: 'Fire, flood or other emergency' },
   { value: 'death', label: 'Death not from natural causes' },
+  { value: 'serious_harm', label: 'Other event with serious harm' },
 ] as const satisfies Labels<IncidentKind>
 
 export const RECIPIENTS = [

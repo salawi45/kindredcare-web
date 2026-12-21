@@ -545,8 +545,8 @@ export type IncidentKind =
   | 'injury_or_fall'
   | 'abuse_or_neglect'
   | 'treatment_error'
-  | 'entrapment'
   | 'emergency'
+  | 'serious_harm'
 
 /** Who can be told. A fixed list, so no name is ever typed. */
 export type IncidentRecipient =
