@@ -6,10 +6,10 @@ import { CardSection, CardText } from '@/components/CardSection'
 import { FailureNotice } from '@/components/FailureNotice'
 import { Button } from '@/components/ui/button'
 import { ChipFilter } from '@/components/ui/chip-filter'
-import { isThere } from '@/features/schedule/words'
 import { useSession } from '@/hooks/useSession'
 import { useSubmit } from '@/hooks/useSubmit'
 import { calledName, nameOf } from '@/lib/people'
+import { isThere } from '@/lib/schedule'
 
 const NOBODY = 'nobody'
 

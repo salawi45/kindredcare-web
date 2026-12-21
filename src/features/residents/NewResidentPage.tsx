@@ -20,7 +20,7 @@ import {
   TextAreaField,
   TextField,
 } from '@/components/RecordForm'
-import { bedOf, freeBeds } from '@/features/residents/beds'
+import { bedOf, freeBeds } from '@/lib/beds'
 import { BedField, LATER } from '@/features/residents/BedField'
 import { NOTE_RULE, STAY_KINDS } from '@/features/residents/words'
 import { useLoad } from '@/hooks/useLoad'

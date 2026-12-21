@@ -1,7 +1,7 @@
 import type { Result } from '@/api/client'
 import type { Occupancy } from '@/api/planned'
 import { SelectField } from '@/components/RecordForm'
-import { freeBeds } from '@/features/residents/beds'
+import { freeBeds } from '@/lib/beds'
 import type { RecordFormState } from '@/hooks/useRecordForm'
 
 /** Chosen when someone moves in before their room is decided. */

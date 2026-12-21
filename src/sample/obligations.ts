@@ -10,6 +10,7 @@ import {
   moveMonth,
   weekStart,
   type Day,
+  type Month,
 } from '@/lib/days'
 import type { CalendarPeriod } from '@/api/planned'
 import type { CompletionRow, RequirementRow, Store } from '@/sample/store'
@@ -57,10 +58,10 @@ export function stateOf(entry: Entry, today: Day): ObligationState {
 /** Every entry due up to a day. Someone who left keeps only what was done. */
 export function entriesUntil(store: Store, until: Day, today: Day): Entry[] {
   const done = new Map(
-    store.completions.filter(({ voided }) => !voided).map((row) => [row.entry, row]),
+    store.completions.filter(({ voided }) => voided === null).map((row) => [row.entry, row]),
   )
 
-  return store.requirements.flatMap((requirement) => {
+  const computed = store.requirements.flatMap((requirement) => {
     const entries = subjectsOf(store, requirement, today).flatMap(({ open, ...subject }) =>
       entriesFor(store, requirement, subject, done, until, today).filter(
         (entry) => entry.doneOn !== null || (open && requirement.active),
@@ -69,6 +70,27 @@ export function entriesUntil(store: Store, until: Day, today: Day): Entry[] {
 
     return entries.filter(({ dueOn }) => dueOn <= until)
   })
+  const keys = new Set(computed.map(({ key }) => key))
+  const past = store.pastEntries.filter(({ key, dueOn }) => !keys.has(key) && dueOn <= until)
+
+  return [...computed, ...past]
+}
+
+/** The entries of a month: due in it, and the older ones still open unless it is ahead. */
+export function entriesOfMonth(store: Store, month: Month, today: Day): Entry[] {
+  const first = firstDayOf(month)
+
+  return entriesUntil(store, lastDayOf(month), today).filter(
+    ({ dueOn, doneOn }) =>
+      dueOn >= first || (doneOn === null && dueOn < first && month <= monthOf(today)),
+  )
+}
+
+/** Those of the same item, for the same person, resident, house or shift. */
+export function isSameLine(a: Entry, b: Entry): boolean {
+  const line = ({ key }: Entry) => key.split('|').slice(0, 2).join('|')
+
+  return line(a) === line(b)
 }
 
 function subjectsOf(
@@ -156,8 +178,11 @@ function entriesFor(
   until: Day,
   today: Day,
 ): Entry[] {
-  const { rule } = requirement
+  const { rule, countsFrom } = requirement
   const prefix = `${requirement.id}|${subject.id}`
+  // Someone who was here before the item was added starts on it that day.
+  const startsOn =
+    countsFrom !== null && countsFrom > subject.startsOn ? countsFrom : subject.startsOn
 
   function entry(part: string, dueOn: Day, period: string | null = null): Entry {
     const key = `${prefix}|${part}`
@@ -179,9 +204,11 @@ function entriesFor(
 
   switch (rule.type) {
     case 'after_start':
-      return [entry('once', addDays(subject.startsOn, rule.days))]
+      return [entry('once', addDays(startsOn, rule.days))]
+    case 'once_on':
+      return [entry('once', rule.dueOn)]
     case 'every': {
-      const first = subject.startsOn > requirement.startsOn ? subject.startsOn : requirement.startsOn
+      const first = startsOn > requirement.startsOn ? startsOn : requirement.startsOn
       // A week opens when it starts. Longer periods can be looked at ahead.
       const last = rule.period === 'week' ? addDays(weekStart(today), 6) : until
 
@@ -189,7 +216,7 @@ function entriesFor(
     }
     case 'yearly': {
       const entries: Entry[] = []
-      const from = subject.startsOn > requirement.startsOn ? subject.startsOn : requirement.startsOn
+      const from = startsOn > requirement.startsOn ? startsOn : requirement.startsOn
       for (let year = Number(from.slice(0, 4)); year <= Number(until.slice(0, 4)); year++) {
         const dueOn = `${year}-${String(rule.month).padStart(2, '0')}-${String(rule.day).padStart(2, '0')}`
         if (dueOn >= from) entries.push(entry(String(year), dueOn, String(year)))
@@ -199,7 +226,7 @@ function entriesFor(
     }
     case 'after_last': {
       const entries: Entry[] = []
-      let dueOn = addDays(subject.startsOn, rule.firstDays)
+      let dueOn = addDays(startsOn, rule.firstDays)
       for (let index = 0; ; index++) {
         const next = entry(`time ${index + 1}`, dueOn)
         entries.push(next)
@@ -216,7 +243,7 @@ function entriesFor(
             row.expiresOn !== null,
         )
         .sort((a, b) => (a.expiresOn! < b.expiresOn! ? -1 : 1))
-      if (held.length === 0) return [entry('first', addDays(subject.startsOn, 30))]
+      if (held.length === 0) return [entry('first', addDays(startsOn, 30))]
 
       // A newer certificate is what makes the one before it done.
       return held.map((row, index) => ({

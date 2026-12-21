@@ -2,6 +2,7 @@ import type { ObligationSummary } from '@/api/planned'
 import { CardRow, CardRows, CardSection, CardText, Loaded } from '@/components/CardSection'
 import { StateTag } from '@/components/StateTag'
 import type { Load } from '@/hooks/useLoad'
+import { shows } from '@/lib/features'
 import { entryName, whenText } from '@/lib/obligations'
 
 /** How many of the last ones done are shown. */
@@ -22,6 +23,7 @@ export function DueCard({ load }: { load: Load<ObligationSummary[]> }) {
               {[...open, ...done].map((entry) => (
                 <CardRow
                   key={entry.id}
+                  to={shows('compliance') ? `/compliance/entries/${entry.id}` : undefined}
                   title={entryName(entry)}
                   detail={whenText(entry)}
                   tags={<StateTag state={entry.state} />}

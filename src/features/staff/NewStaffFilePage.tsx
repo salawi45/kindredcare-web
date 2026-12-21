@@ -4,6 +4,7 @@ import { NewFileForm } from '@/components/NewFileForm'
 import { PageTop } from '@/components/PageTop'
 import { useStaffMember } from '@/features/staff/useStaffMember'
 import { STAFF_MESSAGES } from '@/features/staff/words'
+import { typesByClass } from '@/lib/files'
 import { nameOf } from '@/lib/people'
 
 export function NewStaffFilePage() {
@@ -15,12 +16,13 @@ export function NewStaffFilePage() {
       <Loaded load={load} messages={STAFF_MESSAGES}>
         {() => (
           <NewFileForm
-            usedFor="staff"
             // The API offers the second group to administrators only (D-061).
-            groups={[
-              { label: 'Personnel file', accessClass: 'staff_file' },
-              { label: 'Medical papers, for administrators only', accessClass: 'staff_health' },
-            ]}
+            offer={(types) =>
+              typesByClass(types, 'staff', [
+                { label: 'Personnel file', accessClass: 'staff_file' },
+                { label: 'Medical papers, for administrators only', accessClass: 'staff_health' },
+              ])
+            }
             request={(document) => addDocument('staff-members', id, document)}
             backTo={backTo}
           />

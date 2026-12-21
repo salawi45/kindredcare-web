@@ -249,6 +249,8 @@ export type RequirementRule =
   | { type: 'until_expiry'; certificationTypeId: string }
   /** The same day every year. */
   | { type: 'yearly'; month: number; day: number }
+  /** Once, on a date of its own. */
+  | { type: 'once_on'; dueOn: string }
 
 export type RequirementTarget = 'staff' | 'facility' | 'shift' | 'resident'
 
@@ -278,6 +280,118 @@ export interface Requirement {
   validatedBy: string | null
   validatedOn: string | null
   active: boolean
+}
+
+/** What the form of an item sends. Positions and houses are ids. */
+export interface NewRequirement
+  extends Omit<Requirement, 'id' | 'positions' | 'facilities' | 'documentTypes' | 'active'> {
+  positionIds: string[]
+  facilityIds: string[]
+  documentTypeIds: string[]
+}
+
+// One entry (M2-T09, M2-T10, D-046, D-047)
+
+export interface ObligationNote {
+  id: string
+  body: string
+  writtenAt: string
+  writtenBy: Author
+}
+
+/** Someone marked the entry done. */
+export interface Completion {
+  id: string
+  doneOn: string
+  markedAt: string
+  markedBy: Author
+}
+
+export type CompletionVoidReason = 'by_mistake' | 'wrong_day' | 'wrong_proof'
+
+/** Marked done, then taken back. It is kept. */
+export interface VoidedCompletion extends Completion {
+  voidReason: CompletionVoidReason
+  voidedAt: string
+  voidedBy: Author
+}
+
+export interface Obligation extends ObligationSummary {
+  /** The item, with what it asks. */
+  requirement: Requirement
+  /**
+   * An employee's medical item, seen by an agent: only its dates and whether it is done
+   * (D-061). The lists below are then empty.
+   */
+  restricted: boolean
+  documents: StoredDocument[]
+  notes: ObligationNote[]
+  /** null while it is open, and when a newer certificate is what made it done. */
+  completion: Completion | null
+  voidedCompletions: VoidedCompletion[]
+  /** A logged inspection used as proof. It never marks the entry done. */
+  provenBy: InspectionSummary | null
+  /** The same item for the same person or house, at other times. */
+  others: ObligationSummary[]
+}
+
+// Inspection log (M2-T11, D-057)
+
+/** As written on the report, never worked out. */
+export type InspectionVerdict = 'passed' | 'points_to_fix' | 'failed'
+
+export interface InspectionSummary {
+  id: string
+  facility: Named
+  inspectedOn: string
+  /** What it was about. */
+  subject: string
+  /** The company or agency that came. */
+  inspector: string
+  /** null until the report is in. */
+  verdict: InspectionVerdict | null
+}
+
+export interface Inspection extends InspectionSummary {
+  documents: StoredDocument[]
+  /** The entries it is used on as proof. */
+  proves: ObligationSummary[]
+}
+
+export interface NewInspection extends Omit<InspectionSummary, 'id' | 'facility'> {
+  facilityId: string
+}
+
+// Home (M2-T12)
+
+export interface HouseDashboard {
+  facility: Named
+  /** Entries due this month, and older ones that were still open. */
+  total: number
+  done: number
+  overdue: number
+  due: number
+  upcoming: number
+  /** The first few that are late, the oldest first. */
+  firstOverdue: ObligationSummary[]
+}
+
+/** Something with an expiry date: a certificate of a person, or a license of a house. */
+export interface ExpiringRecord {
+  id: string
+  name: string
+  staffMember: StaffName | null
+  facility: Named | null
+  expiresOn: string
+}
+
+export interface Dashboard {
+  month: string
+  houses: HouseDashboard[]
+  /** What ends in the next 90 days. null for agents. */
+  expiring: ExpiringRecord[] | null
+  /** Active staff with no position, so no item reaches them. */
+  withoutPosition: StaffName[]
 }
 
 // The staff schedule (M2-T06, M2-T14, D-060, D-066, D-068)

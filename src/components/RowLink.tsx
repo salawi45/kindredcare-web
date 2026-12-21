@@ -39,7 +39,7 @@ export function RowLink({ to, title, detail, tags }: RowLinkProps) {
           <span className="block font-semibold wrap-anywhere">{title}</span>{' '}
           <span className="block text-muted-foreground">{detail}</span>
         </span>{' '}
-        {tags}
+        {tags && <span className="flex shrink-0 flex-wrap gap-2">{tags}</span>}
       </span>
       <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
     </Link>

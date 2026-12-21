@@ -1,5 +1,18 @@
 import type { ComponentType } from 'react'
 import { ChangePasswordPage } from '@/features/authentication/ChangePasswordPage'
+import { CompliancePage } from '@/features/compliance/CompliancePage'
+import { EntryPage } from '@/features/compliance/EntryPage'
+import {
+  EditInspectionPage,
+  NewInspectionFilePage,
+  NewInspectionPage,
+} from '@/features/compliance/InspectionForms'
+import { InspectionPage } from '@/features/compliance/InspectionPage'
+import { InspectionsPage } from '@/features/compliance/InspectionsPage'
+import { EditItemPage, NewItemPage } from '@/features/compliance/ItemForm'
+import { ItemPage } from '@/features/compliance/ItemPage'
+import { ItemsPage } from '@/features/compliance/ItemsPage'
+import { NewEntryFilePage } from '@/features/compliance/NewEntryFilePage'
 import { FilePage } from '@/features/documents/FilePage'
 import { EditLocationPage } from '@/features/facilities/EditLocationPage'
 import { LocationPage } from '@/features/facilities/LocationPage'
@@ -9,6 +22,7 @@ import { EditRoomPage } from '@/features/facilities/rooms/EditRoomPage'
 import { NewRoomPage } from '@/features/facilities/rooms/NewRoomPage'
 import { EditShiftPage } from '@/features/facilities/shifts/EditShiftPage'
 import { NewShiftPage } from '@/features/facilities/shifts/NewShiftPage'
+import { HomePage } from '@/features/home/HomePage'
 import { ChangeRoomPage } from '@/features/residents/ChangeRoomPage'
 import { EditContactPage, NewContactPage } from '@/features/residents/ContactPages'
 import { EditResidentPage } from '@/features/residents/EditResidentPage'
@@ -64,6 +78,8 @@ export interface AppRoute {
 
 /** Every page of the app and its address. */
 export const ROUTES: AppRoute[] = [
+  { path: '/home', page: HomePage, feature: 'home' },
+
   { path: '/residents', page: ResidentsPage },
   { path: '/residents/new', page: NewResidentPage },
   { path: '/residents/rooms', page: RoomsAndBedsPage, feature: 'rooms-and-beds' },
@@ -120,6 +136,23 @@ export const ROUTES: AppRoute[] = [
     page: FinalNotePage,
     feature: 'warnings',
     administratorsOnly: true,
+  },
+
+  { path: '/compliance', page: CompliancePage, feature: 'compliance' },
+  { path: '/compliance/entries/:id', page: EntryPage, feature: 'compliance' },
+  { path: '/compliance/entries/:id/files/new', page: NewEntryFilePage, feature: 'compliance' },
+  { path: '/compliance/items', page: ItemsPage, feature: 'compliance' },
+  { path: '/compliance/items/new', page: NewItemPage, feature: 'compliance' },
+  { path: '/compliance/items/:id', page: ItemPage, feature: 'compliance' },
+  { path: '/compliance/items/:id/edit', page: EditItemPage, feature: 'compliance' },
+  { path: '/compliance/inspections', page: InspectionsPage, feature: 'compliance' },
+  { path: '/compliance/inspections/new', page: NewInspectionPage, feature: 'compliance' },
+  { path: '/compliance/inspections/:id', page: InspectionPage, feature: 'compliance' },
+  { path: '/compliance/inspections/:id/edit', page: EditInspectionPage, feature: 'compliance' },
+  {
+    path: '/compliance/inspections/:id/files/new',
+    page: NewInspectionFilePage,
+    feature: 'compliance',
   },
 
   { path: '/files/:id', page: FilePage, feature: 'files' },

@@ -3,32 +3,7 @@ import type { StaffMember } from '@/api/staff'
 import type { Option } from '@/components/RecordForm'
 import type { Day } from '@/lib/days'
 import { byLastName, nameOf } from '@/lib/people'
-import { count, listOf } from '@/lib/words'
-
-export function shiftAddress(facilityId: string, { shift, day }: ScheduledShift): string {
-  return `/schedule/${facilityId}/${day}/${shift.id}`
-}
-
-/** What is worth knowing about a shift. Facts only: none of them stops anyone (D-060). */
-export function factsOf(scheduled: ScheduledShift): string[] {
-  const { shift, people, caregivers, started, hasCertificate, residentsWithoutCaregiver } =
-    scheduled
-  const facts: string[] = []
-  if (caregivers < shift.peopleNeeded) {
-    facts.push(`${caregivers} of ${shift.peopleNeeded} ${started ? 'on the shift' : 'planned'}`)
-  }
-  if (people.length > 0 && !hasCertificate) facts.push('No current CPR certificate recorded')
-  if (caregivers > 0 && residentsWithoutCaregiver > 0) {
-    facts.push(`${count(residentsWithoutCaregiver, 'resident')} with no caregiver`)
-  }
-
-  return facts
-}
-
-/** Expected on the shift, or came. */
-export function isThere({ inactive, worked }: ShiftAssignment): boolean {
-  return !inactive && worked !== false
-}
+import { listOf } from '@/lib/words'
 
 /** "From House II", for someone who isn't assigned to the house of the shift. */
 export function otherHouse({ houses }: ShiftAssignment, facilityId: string): string | null {

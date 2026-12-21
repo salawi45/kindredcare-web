@@ -1,7 +1,9 @@
 import type { Facility } from '@/api/facilities'
 import type {
   Bed,
+  CompletionVoidReason,
   DocumentType,
+  InspectionVerdict,
   Requirement,
   ResidentContact,
   ResidentNoteKind,
@@ -14,6 +16,7 @@ import type { EducationLevel } from '@/api/staff'
 import type { CertificationType, Position } from '@/api/staffLists'
 import type { User } from '@/api/users'
 import type { Day } from '@/lib/days'
+import type { Entry } from '@/sample/obligations'
 
 /** What the sample API remembers, in memory only. Reloading the page starts it again. */
 
@@ -126,6 +129,26 @@ export interface CompletionRow {
   doneOn: Day
   markedAt: string
   markedById: string
+  voided: { reason: CompletionVoidReason; at: string; byId: string } | null
+}
+
+/** A note on an entry. `entry` is its key. */
+export interface EntryNoteRow {
+  id: string
+  entry: string
+  body: string
+  writtenAt: string
+  writtenById: string
+  voided: boolean
+}
+
+export interface InspectionRow {
+  id: string
+  facilityId: string
+  inspectedOn: Day
+  subject: string
+  inspector: string
+  verdict: InspectionVerdict | null
   voided: boolean
 }
 
@@ -151,6 +174,11 @@ export type RequirementRow = Omit<
   documentTypeIds: string[]
   /** Calendar periods count from here. */
   startsOn: Day
+  /**
+   * For an item added or changed while the app runs: nobody owes it for a time before this
+   * day. The seeded ones count from each person's own start.
+   */
+  countsFrom: Day | null
 }
 
 export interface Store {
@@ -177,4 +205,10 @@ export interface Store {
   shiftAssignments: ShiftAssignmentRow[]
   requirements: RequirementRow[]
   completions: CompletionRow[]
+  /** What was done under an item before its timing changed. */
+  pastEntries: Entry[]
+  entryNotes: EntryNoteRow[]
+  inspections: InspectionRow[]
+  /** The inspection used as proof of an entry, by the key of the entry. */
+  proofs: Map<string, string>
 }

@@ -1,4 +1,5 @@
 import { seedHouses } from '@/sample/seed/houses'
+import { seedInspections } from '@/sample/seed/inspections'
 import { seedRequirements } from '@/sample/seed/requirements'
 import { seedResidents } from '@/sample/seed/residents'
 import { seedSchedule } from '@/sample/seed/schedule'
@@ -32,6 +33,10 @@ export function newStore(): Store {
     shiftAssignments: [],
     requirements: [],
     completions: [],
+    pastEntries: [],
+    entryNotes: [],
+    inspections: [],
+    proofs: new Map(),
   }
   const now = today()
   seedHouses(store)
@@ -39,6 +44,7 @@ export function newStore(): Store {
   seedResidents(store, now)
   seedSchedule(store, now)
   seedRequirements(store, now)
+  seedInspections(store, now)
 
   return store
 }

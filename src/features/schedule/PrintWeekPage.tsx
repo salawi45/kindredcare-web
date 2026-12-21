@@ -6,11 +6,11 @@ import { ButtonLink, PageTop } from '@/components/PageTop'
 import { Button } from '@/components/ui/button'
 import { cardClassName } from '@/components/ui/card'
 import { useWeek } from '@/features/schedule/useWeek'
-import { isThere } from '@/features/schedule/words'
 import { useLoad } from '@/hooks/useLoad'
 import { dayRange, weekdayAndDay, weekFrom } from '@/lib/days'
 import { hoursOf } from '@/lib/hours'
 import { nameOf } from '@/lib/people'
+import { isThere } from '@/lib/schedule'
 import { cn } from '@/lib/utils'
 
 /**

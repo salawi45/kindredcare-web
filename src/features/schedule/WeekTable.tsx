@@ -3,10 +3,11 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import type { Schedule, ScheduledShift, ShiftAssignment } from '@/api/planned'
 import { cardClassName } from '@/components/ui/card'
-import { factsOf, otherHouse, shiftAddress } from '@/features/schedule/words'
+import { otherHouse } from '@/features/schedule/words'
 import { longDay, weekdayAndDay, weekFrom, type Day } from '@/lib/days'
 import { hoursOf } from '@/lib/hours'
 import { nameOf } from '@/lib/people'
+import { factsOf, shiftAddress } from '@/lib/schedule'
 import { cn } from '@/lib/utils'
 
 interface WeekTableProps {

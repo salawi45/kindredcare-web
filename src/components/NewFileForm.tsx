@@ -1,18 +1,19 @@
 import { useNavigate } from 'react-router'
 import { describeFile, listDocumentTypes } from '@/api/documents'
 import type { ApiRequest } from '@/api/client'
-import type { AccessClass, DocumentType, NewDocument, StoredDocument } from '@/api/planned'
+import type { DocumentType, NewDocument, StoredDocument } from '@/api/planned'
 import { Loaded } from '@/components/CardSection'
 import { FileField, RecordForm, SelectField, TextField } from '@/components/RecordForm'
 import { useLoad } from '@/hooks/useLoad'
 import { missing, useRecordForm } from '@/hooks/useRecordForm'
 import { useSession } from '@/hooks/useSession'
-import { FILE_HINT, type ChosenFile } from '@/lib/files'
+import { FILE_HINT, type ChosenFile, type TypeGroup } from '@/lib/files'
 
 interface NewFileFormProps {
-  usedFor: DocumentType['usedFor']
-  /** Which types of document are offered, in named groups. */
-  groups: { label: string; accessClass: AccessClass }[]
+  /** Which types of document can be added here, in named groups. */
+  offer: (types: DocumentType[]) => TypeGroup[]
+  /** Starts with the first type chosen, when there is one that is asked for. */
+  firstChosen?: boolean
   request: (document: NewDocument) => ApiRequest<StoredDocument>
   backTo: string
 }
@@ -25,16 +26,27 @@ export function NewFileForm(props: NewFileFormProps) {
 }
 
 function FileForm({
-  usedFor,
-  groups,
+  offer,
+  firstChosen = false,
   types,
   request,
   backTo,
 }: NewFileFormProps & { types: DocumentType[] }) {
   const { call } = useSession()
   const navigate = useNavigate()
+  const offered = offer(types)
+    .filter((group) => group.types.length > 0)
+    .map((group) => ({
+      label: group.label,
+      options: group.types.map(({ id, name }) => ({ value: id, label: name })),
+    }))
+  const [only] = offered
   const form = useRecordForm({
-    initial: { documentTypeId: '', file: null as ChosenFile | null, documentDate: '' },
+    initial: {
+      documentTypeId: (firstChosen && only?.options[0].value) || '',
+      file: null as ChosenFile | null,
+      documentDate: '',
+    },
     check: (draft) =>
       missing(draft, {
         documentTypeId: 'Choose what the file is.',
@@ -44,15 +56,6 @@ function FileForm({
       call(request(describeFile(file!, documentTypeId, documentDate))),
     onSaved: () => void navigate(backTo, { replace: true }),
   })
-  const offered = groups
-    .map(({ label, accessClass }) => ({
-      label,
-      options: types
-        .filter((type) => type.usedFor === usedFor && type.accessClass === accessClass)
-        .map(({ id, name }) => ({ value: id, label: name })),
-    }))
-    .filter(({ options }) => options.length > 0)
-  const [only] = offered
 
   return (
     <RecordForm form={form} cancelTo={backTo} saveLabel="Add file" workingLabel="Adding…">

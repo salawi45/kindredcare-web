@@ -81,6 +81,7 @@ export function seedRequirements(store: Store, today: Day): void {
       validatedOn: null,
       active: true,
       startsOn: weekly ? addDays(today, -28) : firstDayOf(monthOf(addMonths(today, -6))),
+      countsFrom: null,
     })
   }
 
@@ -128,7 +129,7 @@ function markPastDone(store: Store, today: Day): void {
         doneOn,
         markedAt: `${doneOn}T18:45:00Z`,
         markedById: pick(2, key) === 0 && requirement.area !== 'staff_health' ? AGENT : ADMIN,
-        voided: false,
+        voided: null,
       })
       const type = store.documentTypes.find(({ id }) => id === requirement.documentTypeIds[0])
       // Some are done with nothing attached: the entry says so.
@@ -145,6 +146,8 @@ function doneDayOf(entry: Entry, open: Entry[], today: Day): Day | null {
   const late = FORGOTTEN.get(subject)
 
   if (dueOn >= today) {
+    // The payroll report of a month exists only once the month is over.
+    if (requirement.id === requirementId('Attendance')) return null
     if (late !== undefined || rule.type === 'after_last' || pick(5, key) >= 2) return null
 
     return addDays(today, -pick(3, key))

@@ -69,7 +69,7 @@ describe.each(['administrator', 'agent'] as const)('as an %s', (role) => {
 test('opens signed in, with the tag, and starts again after signing out', async () => {
   startSample()
   const user = openApp()
-  await screen.findByRole('heading', { level: 1, name: 'Residents' })
+  await screen.findByRole('heading', { level: 1, name: 'Home' })
   await user.click(screen.getByRole('button', { name: 'Sign out' }))
   await user.type(await screen.findByLabelText('Email'), 'agent@example.test')
   await user.type(screen.getByLabelText('Password'), 'any')

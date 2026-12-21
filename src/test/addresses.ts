@@ -1,8 +1,10 @@
 import { ROUTES, type AppRoute } from '@/routes'
+import { monthOf } from '@/lib/days'
+import { entriesOfMonth } from '@/sample/obligations'
 import { residentId, stayId } from '@/sample/seed/residents'
 import { staffId } from '@/sample/seed/staff'
 import type { Store } from '@/sample/store'
-import { today } from '@/sample/views'
+import { entryId, today } from '@/sample/views'
 
 /** A resident with contacts, notes and files, and a caregiver with a warning. */
 const RESIDENT = residentId(1)
@@ -30,12 +32,22 @@ const RECORDS: Record<string, Find> = {
   '/staff/:id/positions/:entryId': ({ positionAssignments }) => ofCaregiver(positionAssignments),
   '/staff/:id/certifications/:entryId': ({ certifications }) => ofCaregiver(certifications),
   '/staff/:id/education/:entryId': ({ education }) => ofCaregiver(education),
+  '/compliance/entries/:id': (store) => ({ id: openEntryId(store) }),
+  '/compliance/items/:id': ({ requirements }) => requirements[0],
+  '/compliance/inspections/:id': ({ inspections }) => inspections[0],
   '/files/:id': ({ documents }) =>
     documents.find(({ owner }) => owner === `resident:${RESIDENT}`),
   '/locations/:id': ({ facilities }) => facilities[0],
   '/locations/:id/rooms/:roomId': ({ rooms }) => rooms[0],
   '/locations/:id/shifts/:shiftId': ({ shifts }) => shifts[0],
   '/users/:id': ({ users }) => users[1],
+}
+
+/** An entry still open this month. */
+function openEntryId(store: Store): string {
+  const open = entriesOfMonth(store, monthOf(today()), today()).find(({ doneOn }) => !doneOn)
+
+  return entryId(open!.key)
 }
 
 /** The address of a page, with an invented record in the place of each id. */

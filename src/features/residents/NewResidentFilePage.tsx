@@ -6,6 +6,7 @@ import { NewFileForm } from '@/components/NewFileForm'
 import { PageTop } from '@/components/PageTop'
 import { RESIDENT_MESSAGES } from '@/features/residents/words'
 import { useLoad } from '@/hooks/useLoad'
+import { typesByClass } from '@/lib/files'
 import { nameOf } from '@/lib/people'
 
 export function NewResidentFilePage() {
@@ -21,11 +22,12 @@ export function NewResidentFilePage() {
       <Loaded load={load} messages={RESIDENT_MESSAGES}>
         {() => (
           <NewFileForm
-            usedFor="resident"
-            groups={[
-              { label: 'Agreements and records', accessClass: 'resident' },
-              { label: 'Health', accessClass: 'resident_health' },
-            ]}
+            offer={(types) =>
+              typesByClass(types, 'resident', [
+                { label: 'Agreements and records', accessClass: 'resident' },
+                { label: 'Health', accessClass: 'resident_health' },
+              ])
+            }
             request={(document) => addDocument('residents', id, document)}
             backTo={`/residents/${id}`}
           />

@@ -11,6 +11,8 @@ const PLANNED = [
   // Warnings, probation and the final note of a staff member.
   'warnings',
   'schedule',
+  'compliance',
+  'home',
 ] as const
 
 export type PlannedFeature = (typeof PLANNED)[number]
