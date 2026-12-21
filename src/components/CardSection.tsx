@@ -73,7 +73,7 @@ interface CardRowProps {
 
 export function CardRow({ title, detail, tags, to, action }: CardRowProps) {
   const text = (
-    <span className="flex min-w-0 flex-1 flex-col items-start gap-x-4 gap-y-2 md:flex-row md:items-center md:justify-between">
+    <span className="flex min-w-0 flex-[1_1_9rem] flex-col items-start gap-x-4 gap-y-2 md:flex-row md:items-center md:justify-between">
       <span className="min-w-0">
         <span className="block font-semibold wrap-anywhere">{title}</span>{' '}
         {detail && <span className="block text-muted-foreground wrap-anywhere">{detail}</span>}

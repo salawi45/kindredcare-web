@@ -105,4 +105,8 @@ const DOCUMENT_TYPES: TypeRow[] = [
   ['Check log', 'standard', 'facility'],
   ['Payroll report', 'staff_file', 'facility'],
   ['Signed drill page', 'staff_file', 'drill'],
+  ['Printed certificate', 'staff_file', 'training'],
+  ['Sign-in page', 'staff_file', 'training'],
+  ['Notice to the state', 'standard', 'closure'],
+  ['Answer from the state', 'standard', 'closure'],
 ]

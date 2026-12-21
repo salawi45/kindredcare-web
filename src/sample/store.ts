@@ -8,13 +8,16 @@ import type {
   CompletionVoidReason,
   DocumentType,
   DrillKind,
+  HouseStatusSummary,
   IncidentKind,
   IncidentNotice,
   InspectionVerdict,
+  NewLicense,
   Requirement,
   ResidentContact,
   ResidentNoteKind,
   StaffWarningKind,
+  TrainingDelivery,
 } from '@/api/planned'
 import type { Room } from '@/api/rooms'
 import type { Shift } from '@/api/shifts'
@@ -214,6 +217,42 @@ export interface AssessmentRow extends AssessmentOutcomes {
   voided: boolean
 }
 
+export interface TrainingRow {
+  id: string
+  name: string
+  heldOn: Day
+  hours: number
+  delivery: TrainingDelivery
+  participantIds: string[]
+  voided: boolean
+}
+
+export interface FileReviewRow {
+  id: string
+  staffMemberId: string
+  reviewedOn: Day
+  reviewedById: string
+  lines: {
+    typeId: string
+    onFile: boolean
+    followUp: { ownerId: string; dueOn: Day; closedOn: Day | null } | null
+  }[]
+  voided: boolean
+}
+
+export interface LicenseRow extends NewLicense {
+  id: string
+  facilityId: string
+  recordedAt: string
+  recordedById: string
+  voided: boolean
+}
+
+export interface HouseStatusRow extends HouseStatusSummary {
+  facilityId: string
+  voided: boolean
+}
+
 /** One person on one shift on one day, with the residents they look after. */
 export interface ShiftAssignmentRow {
   id: string
@@ -278,4 +317,8 @@ export interface Store {
   complaints: ComplaintRow[]
   hospitalStays: HospitalStayRow[]
   assessments: AssessmentRow[]
+  trainings: TrainingRow[]
+  fileReviews: FileReviewRow[]
+  licenses: LicenseRow[]
+  houseStatuses: HouseStatusRow[]
 }

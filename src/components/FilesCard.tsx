@@ -7,14 +7,17 @@ import { fileSize } from '@/lib/words'
 
 interface FilesCardProps {
   load: Load<StoredDocument[]>
-  /** The page that adds one. */
-  addTo: string
+  /** The page that adds one. Without it, the files can only be read. */
+  addTo?: string
 }
 
 /** The files of a person. Opening one is its own page, because every opening is recorded. */
 export function FilesCard({ load, addTo }: FilesCardProps) {
   return (
-    <CardSection title="Files" action={<ButtonLink to={addTo}>Add file</ButtonLink>}>
+    <CardSection
+      title="Files"
+      action={addTo !== undefined && <ButtonLink to={addTo}>Add file</ButtonLink>}
+    >
       <Loaded load={load} inCard>
         {(files) =>
           files.length === 0 ? (

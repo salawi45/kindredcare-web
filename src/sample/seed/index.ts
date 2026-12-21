@@ -1,11 +1,13 @@
 import { seedAssessments, seedHospitalStays } from '@/sample/seed/care'
 import { seedHouses } from '@/sample/seed/houses'
 import { seedInspections } from '@/sample/seed/inspections'
+import { seedHouseStatuses, seedLicenses } from '@/sample/seed/licenses'
 import { seedComplaints, seedDrills, seedIncidents } from '@/sample/seed/records'
 import { seedRequirements } from '@/sample/seed/requirements'
 import { seedResidents } from '@/sample/seed/residents'
 import { seedSchedule } from '@/sample/seed/schedule'
 import { seedStaff } from '@/sample/seed/staff'
+import { seedFileReviews, seedTrainings } from '@/sample/seed/trainings'
 import type { Store } from '@/sample/store'
 import { today } from '@/sample/views'
 
@@ -44,6 +46,10 @@ export function newStore(): Store {
     complaints: [],
     hospitalStays: [],
     assessments: [],
+    trainings: [],
+    fileReviews: [],
+    licenses: [],
+    houseStatuses: [],
   }
   const now = today()
   seedHouses(store)
@@ -57,6 +63,10 @@ export function newStore(): Store {
   seedDrills(store, now)
   seedIncidents(store)
   seedComplaints(store, now)
+  seedTrainings(store, now)
+  seedFileReviews(store, now)
+  seedLicenses(store, now)
+  seedHouseStatuses(store, now)
 
   return store
 }

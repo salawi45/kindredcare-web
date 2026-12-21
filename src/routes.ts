@@ -17,6 +17,17 @@ import { FilePage } from '@/features/documents/FilePage'
 import { EditLocationPage } from '@/features/facilities/EditLocationPage'
 import { LocationPage } from '@/features/facilities/LocationPage'
 import { LocationsPage } from '@/features/facilities/LocationsPage'
+import {
+  HouseStatusPage,
+  NewHouseStatusFilePage,
+  NewHouseStatusPage,
+} from '@/features/facilities/licenses/HouseStatusPages'
+import {
+  EditLicensePage,
+  NewLicenseFilePage,
+  NewLicensePage,
+} from '@/features/facilities/licenses/LicenseForms'
+import { LicensePage } from '@/features/facilities/licenses/LicensePage'
 import { NewLocationPage } from '@/features/facilities/NewLocationPage'
 import { EditRoomPage } from '@/features/facilities/rooms/EditRoomPage'
 import { NewRoomPage } from '@/features/facilities/rooms/NewRoomPage'
@@ -33,6 +44,8 @@ import { ComplaintsPage } from '@/features/records/ComplaintsPage'
 import { EditDrillPage, NewDrillFilePage, NewDrillPage } from '@/features/records/DrillForms'
 import { DrillPage } from '@/features/records/DrillPage'
 import { DrillsPage } from '@/features/records/DrillsPage'
+import { FileReviewPage } from '@/features/records/FileReviewPage'
+import { FileReviewsPage } from '@/features/records/FileReviewsPage'
 import {
   EditIncidentPage,
   NewIncidentFilePage,
@@ -41,7 +54,15 @@ import {
 import { IncidentPage } from '@/features/records/IncidentPage'
 import { IncidentsPage } from '@/features/records/IncidentsPage'
 import { InspectorPackPage } from '@/features/records/InspectorPackPage'
+import { NewFileReviewPage } from '@/features/records/NewFileReviewPage'
 import { RecordsPage } from '@/features/records/RecordsPage'
+import {
+  EditTrainingPage,
+  NewTrainingFilePage,
+  NewTrainingPage,
+} from '@/features/records/TrainingForms'
+import { TrainingPage } from '@/features/records/TrainingPage'
+import { TrainingsPage } from '@/features/records/TrainingsPage'
 import {
   AssessmentPage,
   EditAssessmentPage,
@@ -208,6 +229,14 @@ export const ROUTES: AppRoute[] = [
   { path: '/records/drills/:id', page: DrillPage, feature: 'records' },
   { path: '/records/drills/:id/edit', page: EditDrillPage, feature: 'records' },
   { path: '/records/drills/:id/files/new', page: NewDrillFilePage, feature: 'records' },
+  { path: '/records/trainings', page: TrainingsPage, feature: 'records' },
+  { path: '/records/trainings/new', page: NewTrainingPage, feature: 'records' },
+  { path: '/records/trainings/:id', page: TrainingPage, feature: 'records' },
+  { path: '/records/trainings/:id/edit', page: EditTrainingPage, feature: 'records' },
+  { path: '/records/trainings/:id/files/new', page: NewTrainingFilePage, feature: 'records' },
+  { path: '/records/file-reviews', page: FileReviewsPage, feature: 'records' },
+  { path: '/records/file-reviews/new', page: NewFileReviewPage, feature: 'records' },
+  { path: '/records/file-reviews/:id', page: FileReviewPage, feature: 'records' },
   { path: '/records/incidents', page: IncidentsPage, feature: 'records' },
   { path: '/records/incidents/new', page: NewIncidentPage, feature: 'records' },
   { path: '/records/incidents/:id', page: IncidentPage, feature: 'records' },
@@ -235,6 +264,38 @@ export const ROUTES: AppRoute[] = [
   { path: '/locations/:id/rooms/:roomId/edit', page: EditRoomPage, administratorsOnly: true },
   { path: '/locations/:id/shifts/new', page: NewShiftPage, administratorsOnly: true },
   { path: '/locations/:id/shifts/:shiftId/edit', page: EditShiftPage, administratorsOnly: true },
+  {
+    path: '/locations/:id/licenses/new',
+    page: NewLicensePage,
+    feature: 'licenses',
+    administratorsOnly: true,
+  },
+  { path: '/locations/:id/licenses/:licenseId', page: LicensePage, feature: 'licenses' },
+  {
+    path: '/locations/:id/licenses/:licenseId/edit',
+    page: EditLicensePage,
+    feature: 'licenses',
+    administratorsOnly: true,
+  },
+  {
+    path: '/locations/:id/licenses/:licenseId/files/new',
+    page: NewLicenseFilePage,
+    feature: 'licenses',
+    administratorsOnly: true,
+  },
+  {
+    path: '/locations/:id/status/new',
+    page: NewHouseStatusPage,
+    feature: 'licenses',
+    administratorsOnly: true,
+  },
+  { path: '/locations/:id/status/:statusId', page: HouseStatusPage, feature: 'licenses' },
+  {
+    path: '/locations/:id/status/:statusId/files/new',
+    page: NewHouseStatusFilePage,
+    feature: 'licenses',
+    administratorsOnly: true,
+  },
 
   { path: '/users', page: UsersPage, administratorsOnly: true },
   { path: '/users/new', page: NewUserPage, administratorsOnly: true },

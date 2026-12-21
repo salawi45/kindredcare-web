@@ -17,7 +17,7 @@ import { byId, documentView, entrySummary, named, residentName, staffName, today
 interface Origin {
   about: string
   facilityIds: string[]
-  staffId?: string
+  staffIds?: string[]
   residentId?: string
   requirementIds?: string[]
 }
@@ -43,7 +43,7 @@ export function evidenceRoutes(store: Store): Routes {
         return {
           about: nameOf(staffName(store, id)),
           facilityIds: housesOf(store, id, today()),
-          staffId: id,
+          staffIds: [id],
         }
       case 'resident':
         return ofResident(id)
@@ -57,7 +57,7 @@ export function evidenceRoutes(store: Store): Routes {
         return {
           about: `${entryName(summary)}: ${subjectName(summary)}`,
           facilityIds: entry.facilityIds,
-          staffId: entry.staffMemberId ?? undefined,
+          staffIds: entry.staffMemberId ? [entry.staffMemberId] : [],
           residentId: entry.residentId ?? undefined,
           requirementIds: [entry.requirement.id],
         }
@@ -91,6 +91,23 @@ export function evidenceRoutes(store: Store): Routes {
         const row = byId(store.complaints, id)
 
         return row.voided ? null : house(row.facilityId, ABOUT.complaint)
+      }
+      case 'training': {
+        const row = byId(store.trainings, id)
+        const staffIds = row.participantIds
+        const facilityIds = staffIds.flatMap((person) => housesOf(store, person, row.heldOn))
+
+        return row.voided ? null : { about: row.name, facilityIds, staffIds }
+      }
+      case 'license': {
+        const row = byId(store.licenses, id)
+
+        return row.voided ? null : house(row.facilityId, row.name)
+      }
+      case 'closure': {
+        const row = byId(store.houseStatuses, id)
+
+        return row.voided ? null : house(row.facilityId, 'Open or closed')
       }
       // Warnings and probation letters are never part of a pack.
       default:
@@ -146,7 +163,7 @@ export function evidenceRoutes(store: Store): Routes {
           origin &&
           {
             facility: () => origin.facilityIds.includes(id),
-            staff: () => origin.staffId === id,
+            staff: () => origin.staffIds?.includes(id) === true,
             resident: () => origin.residentId === id,
             requirement: () => origin.requirementIds?.includes(id) === true,
           }[scope]()

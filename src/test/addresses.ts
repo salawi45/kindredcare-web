@@ -40,13 +40,21 @@ const RECORDS: Record<string, Find> = {
   '/compliance/items/:id': ({ requirements }) => requirements[0],
   '/compliance/inspections/:id': ({ inspections }) => inspections[0],
   '/records/drills/:id': ({ drills }) => drills[0],
+  '/records/trainings/:id': ({ trainings }) => trainings[0],
+  '/records/file-reviews/:id': ({ fileReviews }) => fileReviews[0],
   '/records/incidents/:id': ({ incidents }) => incidents[0],
   '/records/complaints/:id': ({ complaints }) => complaints[0],
   '/files/:id': ({ documents }) =>
     documents.find(({ owner }) => owner === `resident:${RESIDENT}`),
-  '/locations/:id': ({ facilities }) => facilities[0],
-  '/locations/:id/rooms/:roomId': ({ rooms }) => rooms[0],
-  '/locations/:id/shifts/:shiftId': ({ shifts }) => shifts[0],
+  // The one that was closed once.
+  '/locations/:id': ({ facilities }) => facilities[1],
+  '/locations/:id/licenses/:licenseId': ({ licenses, facilities }) =>
+    licenses.find(({ facilityId }) => facilityId === facilities[1].id),
+  '/locations/:id/status/:statusId': ({ houseStatuses }) => houseStatuses[0],
+  '/locations/:id/rooms/:roomId': ({ rooms, facilities }) =>
+    rooms.find(({ facilityId }) => facilityId === facilities[1].id),
+  '/locations/:id/shifts/:shiftId': ({ shifts, facilities }) =>
+    shifts.find(({ facilityId }) => facilityId === facilities[1].id),
   '/users/:id': ({ users }) => users[1],
 }
 

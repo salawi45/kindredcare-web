@@ -7,11 +7,13 @@ import { evidenceRoutes } from '@/sample/routes/evidence'
 import { houseRoutes } from '@/sample/routes/houses'
 import { incidentRoutes } from '@/sample/routes/incidents'
 import { inspectionRoutes } from '@/sample/routes/inspections'
+import { licenseRoutes } from '@/sample/routes/licenses'
 import { obligationRoutes } from '@/sample/routes/obligations'
 import { requirementRoutes } from '@/sample/routes/requirements'
 import { residentRoutes } from '@/sample/routes/residents'
 import { scheduleRoutes } from '@/sample/routes/schedule'
 import { staffRoutes } from '@/sample/routes/staff'
+import { trainingRoutes } from '@/sample/routes/trainings'
 import { newStore } from '@/sample/seed'
 import { compile, FileContent, match, Refusal, Reply } from '@/sample/server'
 
@@ -35,6 +37,8 @@ export function createSampleApi() {
     ...careRoutes(store),
     ...drillRoutes(store),
     ...incidentRoutes(store),
+    ...trainingRoutes(store),
+    ...licenseRoutes(store),
     ...evidenceRoutes(store),
   })
   // Signed in as an administrator at the start.

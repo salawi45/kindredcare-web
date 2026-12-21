@@ -1,5 +1,6 @@
 import { listComplaints } from '@/api/complaints'
 import { listOwedDrills } from '@/api/drills'
+import { listFileReviews } from '@/api/fileReviews'
 import { listIncidents } from '@/api/incidents'
 import { Loaded } from '@/components/CardSection'
 import { PageTop } from '@/components/PageTop'
@@ -17,15 +18,17 @@ export function RecordsPage() {
     useLoad(listOwedDrills()),
     useLoad(listIncidents()),
     useLoad(listComplaints()),
+    useLoad(listFileReviews()),
   )
 
   return (
     <>
       <PageTop title="Records" />
       <Loaded load={load}>
-        {([owed, incidents, complaints]) => {
+        {([owed, incidents, complaints, reviews]) => {
           const reports = incidents.filter(({ reportedAt }) => reportedAt === null).length
           const open = complaints.filter((complaint) => nextStep(complaint)).length
+          const missing = reviews.reduce((sum, { openCount }) => sum + openCount, 0)
 
           return (
             <RowList>
@@ -35,6 +38,23 @@ export function RecordsPage() {
                   title="Drills"
                   detail="Fire and disaster drills, on every shift"
                   tags={owed.length > 0 && <Tag tone="strong">{`${owed.length} still to do`}</Tag>}
+                />
+              </li>
+              <li>
+                <RowLink
+                  to="/records/trainings"
+                  title="Training sessions"
+                  detail="Date, hours, and who completed it"
+                />
+              </li>
+              <li>
+                <RowLink
+                  to="/records/file-reviews"
+                  title="File reviews"
+                  detail="What is missing in a staff file, and who brings it"
+                  tags={
+                    missing > 0 && <Tag tone="strong">{`${count(missing, 'paper')} missing`}</Tag>
+                  }
                 />
               </li>
               <li>

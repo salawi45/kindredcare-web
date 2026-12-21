@@ -7,6 +7,7 @@ import type {
   DrillKind,
   IncidentKind,
   IncidentRecipient,
+  TrainingDelivery,
 } from '@/api/planned'
 
 type Labels<Value extends string> = readonly { value: Value; label: string }[]
@@ -22,6 +23,20 @@ export const INCIDENT_MESSAGES: Partial<Record<Failure['kind'], string>> = {
 export const COMPLAINT_MESSAGES: Partial<Record<Failure['kind'], string>> = {
   'not-found': 'This complaint was not found.',
 }
+
+export const TRAINING_MESSAGES: Partial<Record<Failure['kind'], string>> = {
+  'not-found': 'This training was not found.',
+}
+
+export const REVIEW_MESSAGES: Partial<Record<Failure['kind'], string>> = {
+  'not-found': 'This review was not found.',
+}
+
+export const DELIVERIES = [
+  { value: 'in_person', label: 'In person' },
+  { value: 'online', label: 'Online' },
+  { value: 'hands_on', label: 'Hands-on' },
+] as const satisfies Labels<TrainingDelivery>
 
 export const DRILL_KINDS = [
   { value: 'fire', label: 'Fire drill' },

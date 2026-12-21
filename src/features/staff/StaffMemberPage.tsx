@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { listDocuments } from '@/api/documents'
 import { listObligationsOf } from '@/api/obligations'
 import { getFinalNote, getStaffMember, listWarnings, type StaffMember } from '@/api/staff'
+import { listTrainings } from '@/api/trainings'
 import { CardRow, CardRows, CardSection, CardText, Loaded } from '@/components/CardSection'
 import { Detail, Details } from '@/components/Details'
 import { DueCard } from '@/components/DueCard'
@@ -10,6 +11,7 @@ import { FilesCard } from '@/components/FilesCard'
 import { ButtonLink, PageTop } from '@/components/PageTop'
 import { Tag } from '@/components/Tag'
 import { FinalNoteCard, WarningsCard } from '@/features/staff/PrivateCards'
+import { TrainingsCard } from '@/features/staff/TrainingsCard'
 import {
   EDUCATION_LEVELS,
   expiryText,
@@ -31,6 +33,7 @@ export function StaffMemberPage() {
   const staff = useLoad(getStaffMember(id))
   const files = useLoad(shows('files') ? listDocuments('staff-members', id) : null)
   const due = useLoad(shows('due') ? listObligationsOf({ staffMemberId: id }) : null)
+  const trainings = useLoad(shows('records') ? listTrainings(id) : null)
   const warnings = useLoad(withPrivate ? listWarnings(id) : null)
   const finalNote = useLoad(withPrivate ? getFinalNote(id) : null)
   const person = staff.result?.ok ? staff.result.data : null
@@ -83,6 +86,7 @@ export function StaffMemberPage() {
                 />
                 <CertificationsCard person={loaded} />
                 <EducationCard person={loaded} />
+                {shows('records') && <TrainingsCard load={trainings} />}
               </div>
               <div className="min-w-0 space-y-5">
                 {shows('due') && <DueCard load={due} />}

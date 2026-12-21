@@ -14,3 +14,8 @@ export function fileSize(bytes: number): string {
 
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
+
+/** "1 hour", "1.5 hours". */
+export function hoursText(hours: number): string {
+  return `${hours} ${hours === 1 ? 'hour' : 'hours'}`
+}

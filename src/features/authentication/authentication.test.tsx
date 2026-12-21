@@ -398,6 +398,8 @@ test('a tablet that slept clears the screen as soon as it wakes', async () => {
   const api = signedInApi()
   openApp('/locations')
   await heading('Locations')
+  // It listens for the wake-up just after the first paint.
+  await settle()
   vi.setSystemTime(Date.now() + 20 * 60 * 1000)
   act(() => {
     fireEvent(document, new Event('visibilitychange'))

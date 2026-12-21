@@ -13,6 +13,7 @@ import { entriesOfMonth, entriesUntil, isSameLine, type Entry } from '@/sample/o
 import { readDocument, storeDocument } from '@/sample/routes/documents'
 import { assessmentsOf } from '@/sample/routes/care'
 import { drillsOf, drillSummary } from '@/sample/routes/drills'
+import { currentLicenses } from '@/sample/routes/licenses'
 import { inspectionSummary } from '@/sample/routes/inspections'
 import { created, forbidden, found, invalid, type Call, type Routes } from '@/sample/server'
 import type { CompletionRow, RequirementRow, Store } from '@/sample/store'
@@ -292,11 +293,11 @@ export function obligationRoutes(store: Store): Routes {
   }
 }
 
-/** The certificates of active staff that end in the next 90 days and were not renewed. */
+/** What ends in the next 90 days and was not renewed: staff certificates, house licenses. */
 function expiring(store: Store, now: Day): NonNullable<Dashboard['expiring']> {
   const until = addDays(now, EXPIRING_DAYS)
 
-  return store.certifications
+  const certificates = store.certifications
     .filter(
       ({ staffMemberId, typeId, expiresOn }) =>
         expiresOn !== null &&
@@ -317,5 +318,17 @@ function expiring(store: Store, now: Day): NonNullable<Dashboard['expiring']> {
       facility: null,
       expiresOn: row.expiresOn!,
     }))
-    .sort((a, b) => a.expiresOn.localeCompare(b.expiresOn))
+  const licenses = currentLicenses(store)
+    .filter(({ expiresOn }) => expiresOn >= now && expiresOn <= until)
+    .map(({ id, name, facilityId, expiresOn }) => ({
+      id,
+      name,
+      staffMember: null,
+      facility: named(store.facilities, facilityId),
+      expiresOn,
+    }))
+
+  return [...certificates, ...licenses].sort((a, b) =>
+    a.expiresOn.localeCompare(b.expiresOn),
+  )
 }

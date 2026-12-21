@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { getFacility, type Facility } from '@/api/facilities'
+import { listHouseStatuses } from '@/api/houseStatuses'
+import { listLicenses } from '@/api/licenses'
 import { listRooms } from '@/api/rooms'
 import { listShifts } from '@/api/shifts'
 import { Detail, Details } from '@/components/Details'
@@ -9,6 +11,8 @@ import { PageHeading } from '@/components/PageHeading'
 import { Tag } from '@/components/Tag'
 import { buttonVariants } from '@/components/ui/button'
 import { ActivationButton } from '@/features/facilities/ActivationButton'
+import { HouseStatusCard } from '@/features/facilities/licenses/HouseStatusCard'
+import { LicensesCard } from '@/features/facilities/licenses/LicensesCard'
 import { LOCATION_MESSAGES } from '@/features/facilities/messages'
 import { RoomsCard } from '@/features/facilities/rooms/RoomsCard'
 import { ShiftsCard } from '@/features/facilities/shifts/ShiftsCard'
@@ -24,6 +28,8 @@ export function LocationPage() {
   // Asked for at the same time as the location, so a tablet waits once.
   const rooms = useLoad(listRooms(id))
   const shifts = useLoad(listShifts(id))
+  const licenses = useLoad(shows('licenses') ? listLicenses(id) : null)
+  const statuses = useLoad(shows('licenses') ? listHouseStatuses(id) : null)
   const facility = result?.ok ? result.data : null
 
   return (
@@ -57,8 +63,10 @@ export function LocationPage() {
           Who lives in which room
         </Link>
       )}
+      {facility && shows('licenses') && <LicensesCard facility={facility} load={licenses} />}
       {facility && <RoomsCard facility={facility} load={rooms} />}
       {facility && <ShiftsCard facility={facility} load={shifts} />}
+      {facility && shows('licenses') && <HouseStatusCard facility={facility} load={statuses} />}
     </>
   )
 }

@@ -144,7 +144,15 @@ export type AccessClass =
 export interface DocumentType extends Named {
   accessClass: AccessClass
   /** Whose files it is offered for. Not in `DATA_MODEL.md` yet. */
-  usedFor: 'staff' | 'resident' | 'facility' | 'drill' | 'incident' | 'complaint'
+  usedFor:
+    | 'staff'
+    | 'resident'
+    | 'facility'
+    | 'drill'
+    | 'incident'
+    | 'complaint'
+    | 'training'
+    | 'closure'
 }
 
 /** One uploaded file, described. An agent never gets one that only administrators open. */
@@ -679,4 +687,115 @@ export interface EvidenceExport {
   id: string
   fileCount: number
   expiresAt: string
+}
+
+// Training sessions (M2c). Recording one marks nobody's item done.
+
+export type TrainingDelivery = 'in_person' | 'online' | 'hands_on'
+
+export interface TrainingSummary {
+  id: string
+  /** The exact name, as the certificate has it. */
+  name: string
+  heldOn: string
+  hours: number
+  delivery: TrainingDelivery
+  participantCount: number
+}
+
+export interface Training extends Omit<TrainingSummary, 'participantCount'> {
+  /** Who completed it. */
+  participants: StaffName[]
+  documents: StoredDocument[]
+}
+
+export interface NewTraining extends Omit<TrainingSummary, 'id' | 'participantCount'> {
+  participantIds: string[]
+}
+
+// Reviews of a staff file (M2c). Employees' medical papers are never one of the lines.
+
+/** Who brings a missing paper, and by when. */
+export interface FollowUp {
+  owner: StaffName
+  dueOn: string
+  closedOn: string | null
+}
+
+export interface FileReviewLine {
+  documentType: Named
+  onFile: boolean
+  followUp: FollowUp | null
+}
+
+export interface FileReviewSummary {
+  id: string
+  staffMember: StaffName
+  reviewedOn: string
+  reviewedBy: Author
+  missingCount: number
+  /** Missing papers nobody closed yet, and the first day one of them is due. */
+  openCount: number
+  nextDueOn: string | null
+}
+
+export interface FileReview extends FileReviewSummary {
+  lines: FileReviewLine[]
+}
+
+export interface NewFileReview {
+  staffMemberId: string
+  reviewedOn: string
+  onFileTypeIds: string[]
+}
+
+/** `closedOn: null` opens it again. */
+export type FollowUpChange = { ownerId: string; dueOn: string } | { closedOn: string | null }
+
+// Licenses and permits of a house, and whether it is open (M2c). Administrators change them.
+
+export interface LicenseSummary {
+  id: string
+  name: string
+  effectiveOn: string | null
+  expiresOn: string
+  /** The renewal starts so many days before it ends. */
+  startDaysBefore: number
+  startOn: string
+  /** A newer one of the same name is recorded. */
+  replaced: boolean
+}
+
+export interface License extends LicenseSummary {
+  facility: Named
+  recordedAt: string
+  recordedBy: Author
+  documents: StoredDocument[]
+}
+
+export type NewLicense = Omit<LicenseSummary, 'id' | 'startOn' | 'replaced'>
+
+export type HouseStatus = 'open' | 'temporarily_closed' | 'closed'
+
+export interface HouseStatusSummary {
+  id: string
+  status: HouseStatus
+  reason: string | null
+  startedOn: string
+  expectedReopeningOn: string | null
+}
+
+export interface HouseStatusRecord extends HouseStatusSummary {
+  facility: Named
+  /** The notices to the state, and its answers. */
+  documents: StoredDocument[]
+}
+
+export type NewHouseStatus = Omit<HouseStatusSummary, 'id'>
+
+export interface HouseStatuses {
+  /** Latest first. The first one that has started is where the house stands. */
+  statuses: HouseStatusSummary[]
+  /** Days in a row with nobody living there. null while someone does. */
+  daysWithoutResident: number | null
 }
