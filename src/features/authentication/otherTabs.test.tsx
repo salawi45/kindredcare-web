@@ -277,7 +277,7 @@ describe('a sign-in answered after another tab changed the session', () => {
   })
 
   test.each([
-    ['the agent', agent, 'Locations'],
+    ['the agent', agent, 'Residents'],
     ['nobody', null, 'Sign in'],
   ])('waits for a sign-out on its way, then shows %s', async (_, left, title) => {
     const { api, session, tab, accept } = await lateSignIn()
@@ -387,6 +387,7 @@ test('a browser without BroadcastChannel works as before', async () => {
   await signOut(tab)
   await heading(tab, 'Sign in')
   await signIn(tab.user, 'agent@example.test', tab.page)
+  await tab.user.click(await tab.page.findByRole('link', { name: 'Locations' }))
 
   expect(await tab.page.findByText('Seen by agent@example.test')).toBeVisible()
   await settle()

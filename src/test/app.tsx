@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, vi } from 'vitest'
 import App from '@/App'
@@ -49,6 +49,11 @@ export async function openAccountPanel(
 ) {
   await user.click(await page.findByRole('button', { name: /^Your account/ }))
   return screen.findByRole('dialog', { name: 'Your account' })
+}
+
+/** Fills a field in one step. Typing key by key is slow, and only matters where it's tested. */
+export function fill(label: string | RegExp, value: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
 /** Tabs to a control, checking that each one on the way has a name. */

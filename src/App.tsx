@@ -3,103 +3,39 @@ import { AdministratorsOnly } from '@/components/AdministratorsOnly'
 import { AppFrame } from '@/components/AppFrame'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { NotFoundPage } from '@/components/NotFoundPage'
-import { ChangePasswordPage } from '@/features/authentication/ChangePasswordPage'
 import { SessionGate } from '@/features/authentication/SessionGate'
-import { EditLocationPage } from '@/features/facilities/EditLocationPage'
-import { LocationPage } from '@/features/facilities/LocationPage'
-import { LocationsPage } from '@/features/facilities/LocationsPage'
-import { NewLocationPage } from '@/features/facilities/NewLocationPage'
-import { EditRoomPage } from '@/features/facilities/rooms/EditRoomPage'
-import { NewRoomPage } from '@/features/facilities/rooms/NewRoomPage'
-import { EditShiftPage } from '@/features/facilities/shifts/EditShiftPage'
-import { NewShiftPage } from '@/features/facilities/shifts/NewShiftPage'
-import { NewUserPage } from '@/features/users/NewUserPage'
-import { UserPage } from '@/features/users/UserPage'
-import { UsersPage } from '@/features/users/UsersPage'
+import { shows } from '@/lib/features'
+import { ROUTES } from '@/routes'
 
 function App() {
+  const routes = ROUTES.filter(({ feature }) => shows(feature))
+  const startsOnHome = routes.some(({ path }) => path === '/home')
+
   return (
     <ErrorBoundary>
       <BrowserRouter>
         <SessionGate>
           <AppFrame>
             <Routes>
-              <Route path="/" element={<Navigate to="/locations" replace />} />
-              <Route path="/locations" element={<LocationsPage />} />
               <Route
-                path="/locations/new"
-                element={
-                  <AdministratorsOnly>
-                    <NewLocationPage />
-                  </AdministratorsOnly>
-                }
+                path="/"
+                element={<Navigate to={startsOnHome ? '/home' : '/residents'} replace />}
               />
-              <Route path="/locations/:id" element={<LocationPage />} />
-              <Route
-                path="/locations/:id/edit"
-                element={
-                  <AdministratorsOnly>
-                    <EditLocationPage />
-                  </AdministratorsOnly>
-                }
-              />
-              <Route
-                path="/locations/:id/rooms/new"
-                element={
-                  <AdministratorsOnly>
-                    <NewRoomPage />
-                  </AdministratorsOnly>
-                }
-              />
-              <Route
-                path="/locations/:id/rooms/:roomId/edit"
-                element={
-                  <AdministratorsOnly>
-                    <EditRoomPage />
-                  </AdministratorsOnly>
-                }
-              />
-              <Route
-                path="/locations/:id/shifts/new"
-                element={
-                  <AdministratorsOnly>
-                    <NewShiftPage />
-                  </AdministratorsOnly>
-                }
-              />
-              <Route
-                path="/locations/:id/shifts/:shiftId/edit"
-                element={
-                  <AdministratorsOnly>
-                    <EditShiftPage />
-                  </AdministratorsOnly>
-                }
-              />
-              <Route
-                path="/users"
-                element={
-                  <AdministratorsOnly>
-                    <UsersPage />
-                  </AdministratorsOnly>
-                }
-              />
-              <Route
-                path="/users/new"
-                element={
-                  <AdministratorsOnly>
-                    <NewUserPage />
-                  </AdministratorsOnly>
-                }
-              />
-              <Route
-                path="/users/:id"
-                element={
-                  <AdministratorsOnly>
-                    <UserPage />
-                  </AdministratorsOnly>
-                }
-              />
-              <Route path="/change-password" element={<ChangePasswordPage />} />
+              {routes.map(({ path, page: Page, administratorsOnly }) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    administratorsOnly ? (
+                      <AdministratorsOnly>
+                        <Page />
+                      </AdministratorsOnly>
+                    ) : (
+                      <Page />
+                    )
+                  }
+                />
+              ))}
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </AppFrame>

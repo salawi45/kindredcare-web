@@ -7,8 +7,18 @@ import '@/index.css'
 // ErrorBoundary tells the person; nothing is logged.
 const silent = { onCaughtError: () => {}, onUncaughtError: () => {} }
 
-createRoot(document.getElementById('root')!, silent).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+async function start() {
+  // A normal build leaves this out, and the invented data with it (D-067).
+  if (import.meta.env.MODE === 'demo') {
+    const { startSampleApi } = await import('@/sample')
+    startSampleApi()
+  }
+
+  createRoot(document.getElementById('root')!, silent).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}
+
+void start()

@@ -1,0 +1,41 @@
+import { seedHouses } from '@/sample/seed/houses'
+import { seedRequirements } from '@/sample/seed/requirements'
+import { seedResidents } from '@/sample/seed/residents'
+import { seedStaff } from '@/sample/seed/staff'
+import type { Store } from '@/sample/store'
+import { today } from '@/sample/views'
+
+/** Two houses, their residents and their staff, all invented, with dates counted from today. */
+export function newStore(): Store {
+  const store: Store = {
+    users: [],
+    facilities: [],
+    rooms: [],
+    shifts: [],
+    positions: [],
+    certificationTypes: [],
+    staff: [],
+    houseAssignments: [],
+    positionAssignments: [],
+    certifications: [],
+    education: [],
+    warnings: [],
+    finalNotes: new Map(),
+    residents: [],
+    stays: [],
+    roomAssignments: [],
+    contacts: [],
+    notes: [],
+    documentTypes: [],
+    documents: [],
+    requirements: [],
+    completions: [],
+  }
+  const now = today()
+  seedHouses(store)
+  seedStaff(store, now)
+  seedResidents(store, now)
+  seedRequirements(store, now)
+
+  return store
+}

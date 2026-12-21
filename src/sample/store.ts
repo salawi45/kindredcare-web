@@ -1,0 +1,166 @@
+import type { Facility } from '@/api/facilities'
+import type {
+  Bed,
+  DocumentType,
+  Requirement,
+  ResidentContact,
+  ResidentNoteKind,
+  StaffWarningKind,
+} from '@/api/planned'
+import type { Room } from '@/api/rooms'
+import type { Shift } from '@/api/shifts'
+import type { Stay } from '@/api/residents'
+import type { EducationLevel } from '@/api/staff'
+import type { CertificationType, Position } from '@/api/staffLists'
+import type { User } from '@/api/users'
+import type { Day } from '@/lib/days'
+
+/** What the sample API remembers, in memory only. Reloading the page starts it again. */
+
+/** A dated link from a staff member to a house or a position. */
+export interface AssignmentRow {
+  id: string
+  staffMemberId: string
+  targetId: string
+  startedOn: Day
+  endedOn: Day | null
+}
+
+export interface StaffRow {
+  id: string
+  firstName: string
+  lastName: string
+  workEmail: string | null
+  workPhone: string | null
+  hireDate: Day
+  separationDate: Day | null
+  accountId: string | null
+  createdAt: string
+}
+
+export interface CertificationRow {
+  id: string
+  staffMemberId: string
+  typeId: string
+  issuedOn: Day | null
+  expiresOn: Day | null
+}
+
+export interface EducationRow {
+  id: string
+  staffMemberId: string
+  level: EducationLevel
+  institution: string | null
+}
+
+export interface ResidentRow {
+  id: string
+  firstName: string
+  lastName: string
+  preferredName: string | null
+  dateOfBirth: Day
+  createdAt: string
+}
+
+export interface StayRow {
+  id: string
+  residentId: string
+  facilityId: string
+  kind: Stay['kind']
+  admittedOn: Day
+  endedOn: Day | null
+  endReason: Stay['endReason']
+}
+
+export interface RoomAssignmentRow {
+  id: string
+  stayId: string
+  roomId: string
+  bed: Bed
+  startedOn: Day
+  endedOn: Day | null
+}
+
+export interface NoteRow {
+  id: string
+  stayId: string
+  kind: ResidentNoteKind
+  day: Day
+  body: string
+  writtenAt: string
+  writtenById: string
+  voided: boolean
+}
+
+export interface DocumentRow {
+  id: string
+  typeId: string
+  originalName: string
+  mediaType: string
+  size: number
+  documentDate: Day | null
+  uploadedAt: string
+  uploadedById: string
+  /** What it hangs on: `resident:id`, `staff:id`, `warning:id`, `entry:key`... */
+  owner: string
+  voided: boolean
+}
+
+export interface WarningRow {
+  id: string
+  staffMemberId: string
+  kind: StaffWarningKind
+  givenOn: Day
+}
+
+export interface FinalNoteRow {
+  body: string
+  updatedAt: string
+  updatedById: string
+}
+
+/** Someone marked an entry done. `entry` is its key: item, subject and period. */
+export interface CompletionRow {
+  id: string
+  entry: string
+  doneOn: Day
+  markedAt: string
+  markedById: string
+  voided: boolean
+}
+
+export type RequirementRow = Omit<
+  Requirement,
+  'positions' | 'facilities' | 'documentTypes'
+> & {
+  positionIds: string[]
+  facilityIds: string[]
+  documentTypeIds: string[]
+  /** Calendar periods count from here. */
+  startsOn: Day
+}
+
+export interface Store {
+  users: User[]
+  facilities: Facility[]
+  rooms: (Room & { facilityId: string })[]
+  shifts: (Shift & { facilityId: string })[]
+  positions: Position[]
+  certificationTypes: CertificationType[]
+  staff: StaffRow[]
+  houseAssignments: AssignmentRow[]
+  positionAssignments: AssignmentRow[]
+  certifications: CertificationRow[]
+  education: EducationRow[]
+  warnings: WarningRow[]
+  finalNotes: Map<string, FinalNoteRow>
+  residents: ResidentRow[]
+  stays: StayRow[]
+  roomAssignments: RoomAssignmentRow[]
+  contacts: (ResidentContact & { residentId: string })[]
+  notes: NoteRow[]
+  documentTypes: DocumentType[]
+  documents: DocumentRow[]
+  requirements: RequirementRow[]
+  completions: CompletionRow[]
+}

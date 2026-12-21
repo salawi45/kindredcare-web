@@ -12,18 +12,28 @@ interface FormFieldProps {
   label: string
   hint?: string
   error?: string
+  /** Under the field instead of above it: something to know while typing. */
+  note?: string
   /** For several controls that answer one question, such as radio cards. */
   group?: boolean
   /** Renders the input, with the attributes that tie it to its label, hint and error. */
   children: (control: ControlProps) => ReactNode
 }
 
-export function FormField({ label, hint, error, group = false, children }: FormFieldProps) {
+export function FormField({
+  label,
+  hint,
+  error,
+  note,
+  group = false,
+  children,
+}: FormFieldProps) {
   const id = useId()
   const labelId = `${id}-label`
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
-  const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(' ')
+  const noteId = `${id}-note`
+  const describedBy = [error && errorId, hint && hintId, note && noteId].filter(Boolean).join(' ')
 
   return (
     <div className="space-y-2">
@@ -48,6 +58,11 @@ export function FormField({ label, hint, error, group = false, children }: FormF
       {error && (
         <p id={errorId} className="font-medium text-destructive">
           {error}
+        </p>
+      )}
+      {note && (
+        <p id={noteId} className="text-muted-foreground">
+          {note}
         </p>
       )}
     </div>

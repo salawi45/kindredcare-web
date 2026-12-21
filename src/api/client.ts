@@ -8,6 +8,8 @@ export interface ApiRequest<Answer> {
   /** Always relative: the SPA and the API share one origin (D-025, D-051). */
   path: `/api/${string}`
   body?: object
+  /** 'file' when the answer is a file's bytes and not JSON. */
+  as?: 'file'
   /** Carries the answer's type only. Never set. */
   answer?: Answer
 }
@@ -62,6 +64,9 @@ export async function send<Answer>(
       body: request.body && JSON.stringify(request.body),
       signal: controller.signal,
     })
+    if (request.as === 'file' && response.ok) {
+      return { ok: true, data: (await response.blob()) as Answer }
+    }
     const text = await response.text()
 
     return read<Answer>(response, text)

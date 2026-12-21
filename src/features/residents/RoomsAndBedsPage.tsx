@@ -1,0 +1,154 @@
+import { useId } from 'react'
+import { Link } from 'react-router'
+import { listFacilities, type Facility } from '@/api/facilities'
+import { getOccupancy } from '@/api/occupancy'
+import type { Occupancy, OccupancyBed, OccupancyRoom } from '@/api/planned'
+import { Loaded } from '@/components/CardSection'
+import { HouseFilter } from '@/components/HouseFilter'
+import { PageTop } from '@/components/PageTop'
+import { DayStepper } from '@/components/Stepper'
+import { Tag } from '@/components/Tag'
+import { cardClassName } from '@/components/ui/card'
+import { isFree } from '@/features/residents/beds'
+import { useChoices } from '@/hooks/useChoices'
+import { useLoad } from '@/hooks/useLoad'
+import { isDay, shortDay } from '@/lib/days'
+import { todayAt } from '@/lib/houses'
+import { calledName } from '@/lib/people'
+import { cn } from '@/lib/utils'
+import { count } from '@/lib/words'
+
+export function RoomsAndBedsPage() {
+  const houses = useLoad(listFacilities())
+
+  return (
+    <>
+      <PageTop title="Rooms and beds" />
+      <Loaded load={houses}>{(loaded) => <RoomsOfDay houses={loaded} />}</Loaded>
+    </>
+  )
+}
+
+function RoomsOfDay({ houses }: { houses: Facility[] }) {
+  const { chosen, choose } = useChoices()
+  const house = chosen('house')
+  const today = todayAt(houses, house)
+  const asked = chosen('day')
+  const day = asked && isDay(asked) ? asked : today
+  const load = useLoad(getOccupancy(day, house ?? undefined))
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <HouseFilter
+          houses={houses}
+          value={house}
+          onChange={(id) => choose({ house: id })}
+          withAll
+        />
+        <DayStepper
+          day={day}
+          today={today}
+          onChange={(next) => choose({ day: next === today ? null : next })}
+        />
+      </div>
+      <Loaded load={load}>
+        {(occupancies) =>
+          occupancies.map((occupancy) => (
+            <HouseRooms key={occupancy.facility.id} occupancy={occupancy} />
+          ))
+        }
+      </Loaded>
+    </>
+  )
+}
+
+function HouseRooms({ occupancy }: { occupancy: Occupancy }) {
+  const id = useId()
+  const { facility, rooms, withoutRoom } = occupancy
+  const beds = rooms.flatMap((room) => room.beds)
+  const free = beds.filter(isFree).length
+
+  return (
+    <section aria-labelledby={id} className="space-y-4">
+      <div className="flex flex-wrap items-baseline gap-x-4">
+        <h2 id={id} className="text-xl font-semibold">
+          {facility.name}
+        </h2>
+        <p className="text-muted-foreground">
+          {`${count(beds.length, 'bed')}, ${free === 0 ? 'none' : free} free`}
+        </p>
+      </div>
+      {withoutRoom.length > 0 && (
+        <p className="rounded-lg border bg-muted px-5 py-4">
+          No room yet:{' '}
+          {withoutRoom.map((resident, index) => (
+            <span key={resident.id}>
+              {index > 0 && ', '}
+              <Link to={`/residents/${resident.id}`} className="font-semibold underline">
+                {calledName(resident)}
+              </Link>
+            </span>
+          ))}
+        </p>
+      )}
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {rooms.map((room) => (
+          <li key={room.id} className={cn(cardClassName, 'overflow-clip')}>
+            <RoomBeds room={room} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function RoomBeds({ room }: { room: OccupancyRoom }) {
+  return (
+    <>
+      <h3 className="px-4 pt-3 pb-2 font-semibold">{room.name}</h3>
+      <ul className="divide-y border-t">
+        {room.beds.map((bed) => (
+          <li key={bed.bed}>
+            <BedRow bed={bed} numbered={room.beds.length > 1} />
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function BedRow({ bed, numbered }: { bed: OccupancyBed; numbered: boolean }) {
+  const { resident, startedOn, endedOn, nextStartsOn } = bed
+  const label = numbered && (
+    <span className="block text-[0.9rem] text-muted-foreground">{`Bed ${bed.bed}`}</span>
+  )
+
+  if (resident === null) {
+    return (
+      <div className="flex min-h-touch flex-col justify-center px-4 py-2.5">
+        {label}
+        {nextStartsOn === null ? (
+          <span>
+            <Tag tone="done">Free</Tag>
+          </span>
+        ) : (
+          <span className="text-muted-foreground">{`Taken from ${shortDay(nextStartsOn)}`}</span>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <Link
+      to={`/residents/${resident.id}`}
+      className="flex min-h-touch flex-col justify-center px-4 py-2.5 hover:bg-muted focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring"
+    >
+      {label}
+      <span className="font-semibold wrap-anywhere">{calledName(resident)}</span>
+      <span className="text-[0.9rem] text-muted-foreground">
+        {endedOn ? `Until ${shortDay(endedOn)}` : `Since ${shortDay(startedOn ?? '')}`}
+      </span>
+    </Link>
+  )
+}

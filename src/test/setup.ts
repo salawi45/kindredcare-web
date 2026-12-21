@@ -19,6 +19,7 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 
   try {
     for (const method of CONSOLE_METHODS) {

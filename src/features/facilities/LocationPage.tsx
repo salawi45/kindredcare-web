@@ -15,6 +15,7 @@ import { ShiftsCard } from '@/features/facilities/shifts/ShiftsCard'
 import { timeZoneLabel } from '@/features/facilities/timeZones'
 import { useLoad } from '@/hooks/useLoad'
 import { useSession } from '@/hooks/useSession'
+import { shows } from '@/lib/features'
 
 export function LocationPage() {
   const { id = '' } = useParams()
@@ -47,6 +48,14 @@ export function LocationPage() {
           </Link>
           <ActivationButton facility={facility} onChanged={replace} />
         </div>
+      )}
+      {facility && shows('rooms-and-beds') && (
+        <Link
+          to={`/residents/rooms?house=${facility.id}`}
+          className={buttonVariants({ variant: 'outline' })}
+        >
+          Who lives in which room
+        </Link>
       )}
       {facility && <RoomsCard facility={facility} load={rooms} />}
       {facility && <ShiftsCard facility={facility} load={shifts} />}

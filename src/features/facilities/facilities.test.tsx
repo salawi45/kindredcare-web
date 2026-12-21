@@ -451,8 +451,12 @@ describe('when the session changes', () => {
     const page = watchPage()
     const second = lateAnswer()
     api.on('POST /api/login', () => json(200, agent))
-    api.on('GET /api/facilities', second.reply)
+    // The start page asks for the houses too.
+    api.on('GET /api/facilities', lateAnswer().reply)
     await signIn(user, 'agent@example.test')
+    await heading('Residents')
+    api.on('GET /api/facilities', second.reply)
+    await user.click(screen.getByRole('link', { name: 'Locations' }))
     await screen.findByText('Loading…')
     late.answer(old)
     await settle()
@@ -494,7 +498,7 @@ test('every screen works with the keyboard alone, and stores and logs nothing', 
   api.on('POST /api/facilities', () => json(201, house1))
   api.on(`PATCH ${ONE}`, () => json(200, { ...house1, active: false }))
   const setItem = vi.spyOn(Storage.prototype, 'setItem')
-  const user = openApp()
+  const user = openApp('/locations')
 
   await heading('Sign in')
   await tabTo(user, 'Email')

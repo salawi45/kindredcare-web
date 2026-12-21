@@ -4,6 +4,7 @@ import type { Account } from '@/api/authentication'
 import { AccountPanel } from '@/components/AccountPanel'
 import { MainMenu } from '@/components/MainMenu'
 import { Notice } from '@/components/Notice'
+import { SampleTag } from '@/components/SampleTag'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useSession } from '@/hooks/useSession'
 import { cn } from '@/lib/utils'
@@ -44,7 +45,10 @@ export function AppFrame({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <header className="flex items-center gap-1.5 border-b bg-card py-1.5 pr-1.5 pl-4 md:col-span-2 md:gap-2 md:pr-4 md:pl-6">
-        <p className="mr-auto text-lg font-bold">KindredCare</p>
+        <div className="mr-auto flex flex-col items-start gap-x-3 md:flex-row md:items-center">
+          <p className="text-lg/6 font-bold">KindredCare</p>
+          <SampleTag />
+        </div>
         <AccountPanel />
         {/* Never inside the panel: on a shared tablet, leaving is the easiest thing to do. */}
         <Button variant="ghost" onClick={signOut}>

@@ -490,6 +490,76 @@ export interface paths {
         patch: operations["updateStaffMember"];
         trace?: never;
     };
+    "/api/residents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everyone, with and without a stay, sorted by last name, first name and id. With facilityId: only the people whose open stay is at that location, one moving in later included. Each request is recorded in the activity log. */
+        get: operations["listResidents"];
+        put?: never;
+        /** Add a resident, without a stay. Two people may share a name and a date of birth. */
+        post: operations["createResident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/residents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One resident, with every stay. Each opening is recorded in the activity log. */
+        get: operations["getResident"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Correct a resident's details. Only what differs is changed. */
+        patch: operations["updateResident"];
+        trace?: never;
+    };
+    "/api/residents/{id}/stays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a stay at a location, from its move-in day. It stays open until it is ended. Two stays of one person never share a day, in either location. */
+        post: operations["createStay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/residents/{id}/stays/{stayId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** End a stay with a move-out day and a reason, reopen it, correct its kind or dates, or void a stay entered by mistake. The location cannot change: void the stay and add another. Only what differs is changed. */
+        patch: operations["updateStay"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -881,6 +951,100 @@ export interface components {
              */
             accountId?: string | null;
         };
+        ListResidentsQuery: {
+            /**
+             * Format: uuid
+             * @description Only the people whose open stay is at this location, one moving in later included. An unknown location gives an empty list.
+             */
+            facilityId?: string | null;
+        };
+        CreateResidentRequest: {
+            /** @example Synthetic */
+            firstName: string;
+            /** @example Resident-1 */
+            lastName: string;
+            /**
+             * @description Optional, the name the person goes by. Blank means none.
+             * @example Syn
+             */
+            preferredName?: string | null;
+            /**
+             * Format: date
+             * @description YYYY-MM-DD, from 1900-01-01 to today (UTC).
+             * @example 1940-05-01
+             */
+            dateOfBirth: string;
+        };
+        /** @description Any of the fields, at least one. A field that is missing or null is left unchanged. */
+        UpdateResidentRequest: {
+            /** @example Synthetic */
+            firstName?: string | null;
+            /** @example Resident-1 */
+            lastName?: string | null;
+            /**
+             * @description The name the person goes by. A blank value clears it.
+             * @example Syn
+             */
+            preferredName?: string | null;
+            /**
+             * Format: date
+             * @description YYYY-MM-DD, from 1900-01-01 to today (UTC).
+             * @example 1940-05-01
+             */
+            dateOfBirth?: string | null;
+        };
+        CreateStayRequest: {
+            /**
+             * Format: uuid
+             * @description An active location. It never changes afterwards.
+             * @example 01900000-0000-7000-8000-000000000000
+             */
+            facilityId: string;
+            /**
+             * @description One of: long_term (Long term), respite (Respite), emergency_placement (Emergency placement).
+             * @example long_term
+             * @enum {string}
+             */
+            kind: "long_term" | "respite" | "emergency_placement";
+            /**
+             * Format: date
+             * @description The move-in day, the first day of the stay. YYYY-MM-DD, from 1950-01-01 to one year from today at the location. The person must have no other stay on any day from then on.
+             * @example 2026-12-14
+             */
+            admittedOn: string;
+        };
+        /** @description Any of kind, admittedOn, endedOn, endReason and voided, at least one. A field that is missing or null is left unchanged. facilityId is always refused. */
+        UpdateStayRequest: {
+            /**
+             * @description One of: long_term (Long term), respite (Respite), emergency_placement (Emergency placement).
+             * @example respite
+             * @enum {string|null}
+             */
+            kind?: "long_term" | "respite" | "emergency_placement" | null;
+            /**
+             * Format: date
+             * @description The move-in day. YYYY-MM-DD, from 1950-01-01 to one year from today at the location, and not after the move-out day.
+             * @example 2026-12-14
+             */
+            admittedOn?: string | null;
+            /**
+             * @description The move-out day, not covered by the stay: the person can move in elsewhere that day. YYYY-MM-DD, not before the move-in day and not after today at the location. Sent with endReason, unless the stay already has one. A blank value reopens the stay and clears its end reason.
+             * @example 2026-12-31
+             */
+            endedOn?: string | null;
+            /**
+             * @description One of: discharge (Discharge), transfer (Transfer), death (Death). Sent with endedOn, unless the stay already has one. A stay has an end reason exactly when it has a move-out day.
+             * @example discharge
+             */
+            endReason?: string | null;
+            /**
+             * @description true voids a stay entered by mistake: it disappears from every answer and frees its days. Only true is accepted, and it cannot be undone.
+             * @example true
+             */
+            voided?: boolean | null;
+            /** @description Always refused unless null: the house of a stay never changes. Void the stay and add another. */
+            facilityId?: string | null;
+        };
         /** @enum {string} */
         Role: "administrator" | "agent";
         AccountResponse: {
@@ -1188,6 +1352,93 @@ export interface components {
              * @example 2026-12-14T09:30:00Z
              */
             createdAt: string;
+        };
+        StayFacilityResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Synthetic House 1 */
+            name: string;
+            /** @description A stay at a location that later became inactive keeps working. */
+            active: boolean;
+        };
+        StayResponse: {
+            /** Format: uuid */
+            id: string;
+            facility: components["schemas"]["StayFacilityResponse"];
+            /**
+             * @description One of: long_term (Long term), respite (Respite), emergency_placement (Emergency placement).
+             * @example long_term
+             * @enum {string}
+             */
+            kind: "long_term" | "respite" | "emergency_placement";
+            /**
+             * Format: date
+             * @description The move-in day, the first day of the stay.
+             * @example 2026-12-14
+             */
+            admittedOn: string;
+            /**
+             * Format: date
+             * @description The move-out day, not covered by the stay. null while the stay is open.
+             * @example 2026-12-31
+             */
+            endedOn: string | null;
+            /**
+             * @description One of: discharge (Discharge), transfer (Transfer), death (Death). null while the stay is open.
+             * @example discharge
+             * @enum {string|null}
+             */
+            endReason: "discharge" | "transfer" | "death" | null;
+            /** @description Whether the person lives there today, on the calendar of the location's time zone: moved in on or before today, and not moved out today or earlier. */
+            current: boolean;
+        };
+        ResidentSummaryResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Synthetic */
+            firstName: string;
+            /** @example Resident-1 */
+            lastName: string;
+            /**
+             * @description null when there is none.
+             * @example Syn
+             */
+            preferredName: string | null;
+            /**
+             * Format: date
+             * @example 1940-05-01
+             */
+            dateOfBirth: string;
+            /** @description The stay not yet ended, which may start in the future; null when there is none. */
+            openStay: components["schemas"]["StayResponse"] | (never | null);
+        };
+        ResidentResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Synthetic */
+            firstName: string;
+            /** @example Resident-1 */
+            lastName: string;
+            /**
+             * @description null when there is none.
+             * @example Syn
+             */
+            preferredName: string | null;
+            /**
+             * Format: date
+             * @example 1940-05-01
+             */
+            dateOfBirth: string;
+            /**
+             * Format: date-time
+             * @description RFC 3339, UTC.
+             * @example 2026-12-14T09:30:00Z
+             */
+            createdAt: string;
+            /** @description The stay not yet ended, which may start in the future; null when there is none. It is also in stays. */
+            openStay: components["schemas"]["StayResponse"] | (never | null);
+            /** @description Every stay, the latest move-in first, then by id. Voided ones are left out. */
+            stays: components["schemas"]["StayResponse"][];
         };
     };
     responses: never;
@@ -3374,6 +3625,379 @@ export interface operations {
                 };
             };
             /** @description Invalid body, no field sent, an account that cannot be linked, or an administrator recording their own separation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    listResidents: {
+        parameters: {
+            query?: {
+                /** @description Only the people whose open stay is at this location, one moving in later included. An unknown location gives an empty list. */
+                facilityId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The residents, each person once. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResidentSummaryResponse"][];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description facilityId is blank or not an id. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    createResident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateResidentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResidentResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    getResident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The resident. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResidentResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No resident with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateResident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateResidentRequest"];
+            };
+        };
+        responses: {
+            /** @description The resident after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResidentResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No resident with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, or no field sent. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    createStay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStayRequest"];
+            };
+        };
+        responses: {
+            /** @description The resident with the new stay. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResidentResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No resident with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, an unknown or inactive location, or the person already has a stay on some of these days. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    updateStay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                stayId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStayRequest"];
+            };
+        };
+        responses: {
+            /** @description The resident after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResidentResponse"];
+                };
+            };
+            /** @description No session, or the session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signed-in account must change its password first ("Password change required."). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description This resident has no stay with this id, or it is voided. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid body, no field sent, a location sent, a move-out day without an end reason or the reverse, or the person already has a stay on some of these days. */
             422: {
                 headers: {
                     [name: string]: unknown;

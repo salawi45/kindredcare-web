@@ -37,8 +37,8 @@ const accountButton = () => screen.getByRole('button', { name: /^Your account/ }
 
 describe('the menu', () => {
   test.each([
-    ['an admin', admin, ['Locations', 'Users']],
-    ['an agent', agent, ['Locations']],
+    ['an admin', admin, ['Residents', 'Staff', 'Locations', 'Users']],
+    ['an agent', agent, ['Residents', 'Staff', 'Locations']],
   ])('shows %s their entries, once', async (_, account, entries) => {
     frameApi(account)
     openApp('/locations')
@@ -67,7 +67,7 @@ describe('the menu', () => {
 describe('the account panel', () => {
   test('shows the email, the role and the password link; Escape closes it', async () => {
     frameApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     expect(accountButton()).toHaveAccessibleName('Your account, admin@example.test (Admin)')
     expect(accountButton()).toHaveAttribute('aria-expanded', 'false')
@@ -86,7 +86,7 @@ describe('the account panel', () => {
 
   test('following its link closes it and opens the page, focus on the heading', async () => {
     frameApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     const panel = await openAccountPanel(user)
     await user.click(within(panel).getByRole('link', { name: 'Change password' }))
@@ -109,7 +109,7 @@ describe('the account panel', () => {
 
   test('choosing a menu entry closes it and opens that page, focus on the heading', async () => {
     frameApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     const panel = await openAccountPanel(user)
     await user.click(within(menu()).getByRole('link', { name: 'Users' }))
@@ -135,7 +135,7 @@ describe('the account panel', () => {
 
   test('a press outside closes it', async () => {
     frameApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     const panel = await openAccountPanel(user)
     await user.click(screen.getByText('KindredCare'))
@@ -146,7 +146,7 @@ describe('the account panel', () => {
 
 test.each([false, true])('signs out in one press, with the panel open: %s', async (open) => {
   const api = frameApi()
-  const user = openApp()
+  const user = openApp('/locations')
   await heading('Locations')
   if (open) await openAccountPanel(user)
   await user.click(screen.getByRole('button', { name: 'Sign out' }))
@@ -166,7 +166,7 @@ describe('when the session ends, an open panel goes with the screen', () => {
   test('after a 401 from any request', async () => {
     const list = lateAnswer()
     frameApi().on('GET /api/facilities', list.reply)
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     await openAccountPanel(user)
     list.answer(notSignedIn())
@@ -178,7 +178,7 @@ describe('when the session ends, an open panel goes with the screen', () => {
   test('at the 15-minute limit', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     frameApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     const panel = await openAccountPanel(user)
     // Past the limit in one step, as after a sleep: nothing else closes the panel first.
@@ -192,7 +192,7 @@ describe('when the session ends, an open panel goes with the screen', () => {
 
   test('after a message from another tab', async () => {
     const api = frameApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     await openAccountPanel(user)
     api.on('GET /api/me', lateAnswer().reply)
@@ -209,7 +209,7 @@ describe('when the session ends, an open panel goes with the screen', () => {
 test('the question about still being there works over an open panel', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   const api = frameApi()
-  const user = openApp()
+  const user = openApp('/locations')
   await heading('Locations')
   await openAccountPanel(user)
   await pass(13, 1)

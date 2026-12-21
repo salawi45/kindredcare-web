@@ -1,0 +1,52 @@
+import { ROUTES, type AppRoute } from '@/routes'
+import { residentId, stayId } from '@/sample/seed/residents'
+import { staffId } from '@/sample/seed/staff'
+import type { Store } from '@/sample/store'
+
+/** A resident with contacts, notes and files, and a caregiver with a warning. */
+const RESIDENT = residentId(1)
+const CAREGIVER = staffId(7)
+
+type Find = (store: Store) => { id: string } | undefined
+
+const ofCaregiver = <Row extends { staffMemberId: string }>(rows: Row[]) =>
+  rows.find(({ staffMemberId }) => staffMemberId === CAREGIVER)
+
+/** The record that opens for each part of an address that is an id. */
+const RECORDS: Record<string, Find> = {
+  '/residents/:id': () => ({ id: RESIDENT }),
+  '/residents/:id/stays/:stayId': () => ({ id: stayId(1) }),
+  '/residents/:id/contacts/:contactId': ({ contacts }) =>
+    contacts.find((contact) => contact.residentId === RESIDENT),
+  '/staff/:id': () => ({ id: CAREGIVER }),
+  '/staff/positions/:entryId': ({ positions }) => positions[0],
+  '/staff/certification-types/:entryId': ({ certificationTypes }) => certificationTypes[0],
+  '/staff/:id/houses/:entryId': ({ houseAssignments }) => ofCaregiver(houseAssignments),
+  '/staff/:id/positions/:entryId': ({ positionAssignments }) => ofCaregiver(positionAssignments),
+  '/staff/:id/certifications/:entryId': ({ certifications }) => ofCaregiver(certifications),
+  '/staff/:id/education/:entryId': ({ education }) => ofCaregiver(education),
+  '/files/:id': ({ documents }) =>
+    documents.find(({ owner }) => owner === `resident:${RESIDENT}`),
+  '/locations/:id': ({ facilities }) => facilities[0],
+  '/locations/:id/rooms/:roomId': ({ rooms }) => rooms[0],
+  '/locations/:id/shifts/:shiftId': ({ shifts }) => shifts[0],
+  '/users/:id': ({ users }) => users[1],
+}
+
+/** The address of a page, with an invented record in the place of each id. */
+export function addressOf({ path }: AppRoute, store: Store): string {
+  const parts = path.split('/')
+
+  return parts
+    .map((part, index) => {
+      if (!part.startsWith(':')) return part
+      const upToHere = parts.slice(0, index + 1).join('/')
+      const record = RECORDS[upToHere]?.(store)
+      if (!record) throw new Error(`Say which record opens at ${upToHere}.`)
+
+      return record.id
+    })
+    .join('/')
+}
+
+export { ROUTES }

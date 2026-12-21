@@ -26,7 +26,7 @@ describe('opening the app', () => {
   test('shows neither the app nor sign-in until the API has answered', async () => {
     const me = lateAnswer()
     fakeApi({ 'GET /api/me': me.reply, 'GET /api/facilities': () => json(200, []) })
-    openApp()
+    openApp('/locations')
     await settle()
 
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
@@ -54,7 +54,7 @@ describe('opening the app', () => {
   ])('says it cannot reach KindredCare when %s, and can retry', async (_, reply) => {
     const api = signedInApi()
     api.on('GET /api/me', reply)
-    const user = openApp()
+    const user = openApp('/locations')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(CANNOT_REACH)
     api.on('GET /api/me', () => json(200, admin))
@@ -65,7 +65,7 @@ describe('opening the app', () => {
 
   test('an unexpected answer shows no technical detail', async () => {
     fakeApi({ 'GET /api/me': () => json(500, { error: 'Internal Server Error.' }) })
-    openApp()
+    openApp('/locations')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Something went wrong. Please try again.',
@@ -81,7 +81,7 @@ describe('signing in', () => {
       'POST /api/login': () => json(200, agent),
       'GET /api/facilities': () => json(200, []),
     })
-    const user = openApp()
+    const user = openApp('/locations')
     await signIn(user, ' agent@example.test ')
 
     expect(await heading('Locations')).toBeVisible()
@@ -106,7 +106,7 @@ describe('signing in', () => {
 
   test('when refused, keeps the email and clears the password', async () => {
     fakeApi({ 'GET /api/me': notSignedIn, 'POST /api/login': notSignedIn })
-    const user = openApp()
+    const user = openApp('/locations')
     await signIn(user)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(REFUSED)
@@ -118,7 +118,7 @@ describe('signing in', () => {
     const api = signedInApi()
     api.on('GET /api/me', notSignedIn)
     api.on('POST /api/login', noConnection)
-    const user = openApp()
+    const user = openApp('/locations')
     await signIn(user)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(CANNOT_REACH)
@@ -130,7 +130,7 @@ describe('signing in', () => {
 
   test('the password can be shown and hidden, and password managers know the fields', async () => {
     fakeApi({ 'GET /api/me': notSignedIn })
-    const user = openApp()
+    const user = openApp('/locations')
     const password = await screen.findByLabelText('Password')
 
     expect(screen.getByLabelText('Email')).toHaveAttribute('autocomplete', 'username')
@@ -170,7 +170,7 @@ describe('a temporary password', () => {
   test('is also noticed when any call says so', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const api = signedInApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     api.on('GET /api/me', passwordChangeRequired)
     await pass(13, 1)
@@ -184,7 +184,7 @@ describe('a temporary password', () => {
 describe('changing your own password', () => {
   async function openForm() {
     const api = signedInApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     const panel = await openAccountPanel(user)
     await user.click(within(panel).getByRole('link', { name: 'Change password' }))
@@ -261,7 +261,7 @@ describe('signing out', () => {
     const api = signedInApi()
     const logout = lateAnswer()
     api.on('POST /api/logout', logout.reply)
-    const user = openApp()
+    const user = openApp('/locations')
     await user.click(await screen.findByRole('button', { name: 'Sign out' }))
 
     expect(document.body).not.toHaveTextContent('admin@example.test')
@@ -278,7 +278,7 @@ describe('automatic sign-out', () => {
 
   test('asks at 13 minutes; staying restarts the count', async () => {
     const api = signedInApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
 
     await pass(12, 50)
@@ -316,7 +316,7 @@ describe('automatic sign-out', () => {
     const me = lateAnswer()
     const api = signedInApi()
     api.on('GET /api/me', me.reply)
-    openApp()
+    openApp('/locations')
     await pass(0, 15)
     me.answer(json(200, { ...admin }))
     api.on('GET /api/facilities', noConnection)
@@ -328,7 +328,7 @@ describe('automatic sign-out', () => {
 
   test('a failed attempt to stay says so and does not restart the count', async () => {
     const api = signedInApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     await pass(13, 1)
     api.on('GET /api/me', noConnection)
@@ -341,7 +341,7 @@ describe('automatic sign-out', () => {
 
   test('a password change called for by the answer to staying does not block the next question', async () => {
     const api = signedInApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     await pass(13, 1)
     api.on('GET /api/me', passwordChangeRequired)
@@ -370,7 +370,7 @@ describe('automatic sign-out', () => {
 
   test('a session the API already ended shows sign-in with the message', async () => {
     const api = signedInApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     await pass(13, 1)
     api.on('GET /api/me', notSignedIn)
@@ -382,7 +382,7 @@ describe('automatic sign-out', () => {
 
   test('if another tab signed someone else in, their session replaces this one', async () => {
     const api = signedInApi()
-    const user = openApp()
+    const user = openApp('/locations')
     await heading('Locations')
     await pass(13, 1)
     api.on('GET /api/me', () => json(200, agent))
@@ -396,7 +396,7 @@ describe('automatic sign-out', () => {
 test('a tablet that slept clears the screen as soon as it wakes', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   const api = signedInApi()
-  openApp()
+  openApp('/locations')
   await heading('Locations')
   vi.setSystemTime(Date.now() + 20 * 60 * 1000)
   act(() => {
