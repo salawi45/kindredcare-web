@@ -222,6 +222,7 @@ export interface TrainingRow {
   name: string
   heldOn: Day
   hours: number
+  content: string
   delivery: TrainingDelivery
   participantIds: string[]
   voided: boolean

@@ -22,6 +22,19 @@ export function today(): Day {
   return todayAt(TIME_ZONE)
 }
 
+/** The day someone left for the hospital, when they are still there on a day. */
+export function hospitalSince(store: Store, stayId: string, on: Day): Day | null {
+  const away = store.hospitalStays.find(
+    (row) =>
+      row.stayId === stayId &&
+      !row.voided &&
+      row.leftOn <= on &&
+      (row.returnedOn === null || row.returnedOn > on),
+  )
+
+  return away?.leftOn ?? null
+}
+
 export function byId<Row extends { id: string }>(rows: Row[], id: string): Row {
   return found(rows.find((row) => row.id === id))
 }

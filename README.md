@@ -9,6 +9,7 @@ The KindredCare interface: Vite, React and TypeScript, made for tablets. It talk
 ```bash
 npm install
 npm run dev          # http://localhost:5173
+npm run demo         # no API: invented data, kept in memory until the page reloads
 ```
 
 The API must be running at `http://127.0.0.1:8000`; see the API repo. The dev server

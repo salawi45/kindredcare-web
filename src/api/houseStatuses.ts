@@ -1,5 +1,6 @@
 import type { ApiRequest } from '@/api/client'
 import type {
+  HouseClosure,
   HouseStatuses,
   HouseStatusRecord,
   NewDocument,
@@ -13,6 +14,11 @@ function statusesPath(facilityId: string): `/api/${string}` {
 
 function statusPath(facilityId: string, id: string): `/api/${string}` {
   return `${statusesPath(facilityId)}/${encodeURIComponent(id)}`
+}
+
+/** The locations closed today, for good or for a while. An open one isn't listed. */
+export function listClosures(): ApiRequest<HouseClosure[]> {
+  return { method: 'GET', path: '/api/facility-closures' }
 }
 
 export function listHouseStatuses(facilityId: string): ApiRequest<HouseStatuses> {

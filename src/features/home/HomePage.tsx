@@ -1,6 +1,7 @@
 import { listFacilities, type Facility } from '@/api/facilities'
+import { listClosures } from '@/api/houseStatuses'
 import { getDashboard } from '@/api/obligations'
-import type { Dashboard } from '@/api/planned'
+import type { Dashboard, HouseClosure } from '@/api/planned'
 import { CardRow, CardRows, CardSection, Loaded } from '@/components/CardSection'
 import { PageTop } from '@/components/PageTop'
 import { ExpiringCard } from '@/features/home/ExpiringCard'
@@ -13,20 +14,28 @@ import { calledName } from '@/lib/people'
 /** What needs someone today, for each house. Counts and dates only (D-047). */
 export function HomePage() {
   const houses = useLoad(listFacilities())
-  const load = together(houses, useLoad(getDashboard()))
+  const load = together(houses, useLoad(getDashboard()), useLoad(listClosures()))
   const today = houses.result?.ok ? todayAt(houses.result.data) : null
 
   return (
     <>
       <PageTop title="Home" detail={today && longDay(today)} />
       <Loaded load={load}>
-        {([loaded, dashboard]) => <Today houses={loaded} dashboard={dashboard} />}
+        {([loaded, dashboard, closures]) => (
+          <Today houses={loaded} dashboard={dashboard} closures={closures} />
+        )}
       </Loaded>
     </>
   )
 }
 
-function Today({ houses, dashboard }: { houses: Facility[]; dashboard: Dashboard }) {
+interface TodayProps {
+  houses: Facility[]
+  dashboard: Dashboard
+  closures: HouseClosure[]
+}
+
+function Today({ houses, dashboard, closures }: TodayProps) {
   const { month, expiring, withoutPosition } = dashboard
   if (dashboard.houses.length === 0) return <p>There are no locations yet.</p>
 
@@ -37,6 +46,7 @@ function Today({ houses, dashboard }: { houses: Facility[]; dashboard: Dashboard
           <HouseToday
             key={house.facility.id}
             house={house}
+            closure={closures.find(({ facility }) => facility.id === house.facility.id)}
             month={month}
             today={todayAt(houses, house.facility.id)}
           />

@@ -7,7 +7,7 @@ import { employedOn } from '@/sample/routes/staff'
 import { TIME_ZONE } from '@/sample/seed/houses'
 import { CARE_POSITIONS, CPR } from '@/sample/seed/staff'
 import type { ShiftAssignmentRow, StaffRow, StayRow, Store } from '@/sample/store'
-import { byId, named, residentName, staffName } from '@/sample/views'
+import { byId, hospitalSince, named, residentName, staffName } from '@/sample/views'
 
 type ShiftRow = Store['shifts'][number]
 
@@ -84,6 +84,11 @@ export function residentsOn(store: Store, facilityId: string, day: Day): StayRow
   )
 }
 
+/** Those who need a caregiver on a day: everyone who lives there, but not at the hospital. */
+export function residentsInCare(store: Store, facilityId: string, day: Day): StayRow[] {
+  return residentsOn(store, facilityId, day).filter(({ id }) => !hospitalSince(store, id, day))
+}
+
 function assignmentView(store: Store, row: ShiftAssignmentRow): ShiftAssignment {
   const person = byId(store.staff, row.staffMemberId)
   const positions = store.positionAssignments.filter(
@@ -143,7 +148,7 @@ export function scheduledShift(store: Store, shift: ShiftRow, day: Day): Schedul
             (row.expiresOn ?? FAR) >= day,
         ),
       ),
-    residentsWithoutCaregiver: residentsOn(store, shift.facilityId, day).filter(
+    residentsWithoutCaregiver: residentsInCare(store, shift.facilityId, day).filter(
       ({ residentId }) => !lookedAfter.includes(residentId),
     ).length,
   }
@@ -160,11 +165,19 @@ export function shiftPlan(store: Store, shift: ShiftRow, day: Day): ShiftPlan {
     ...scheduled,
     facility: named(store.facilities, shift.facilityId),
     residents: residentsOn(store, shift.facilityId, day)
-      .map(({ id, residentId }) => ({
-        resident: residentName(store, residentId),
-        room: roomOf(store, id, day),
-        shiftAssignmentId: rows.find((row) => row.residentIds.includes(residentId))?.id ?? null,
-      }))
+      .map(({ id, residentId }) => {
+        const atHospitalSince = hospitalSince(store, id, day)
+
+        return {
+          resident: residentName(store, residentId),
+          room: roomOf(store, id, day),
+          atHospitalSince,
+          // Someone given to a caregiver before they left is nobody's while they are away.
+          shiftAssignmentId: atHospitalSince
+            ? null
+            : (rows.find((row) => row.residentIds.includes(residentId))?.id ?? null),
+        }
+      })
       .sort((a, b) => byLastName(a.resident, b.resident)),
   }
 }

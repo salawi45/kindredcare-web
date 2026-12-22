@@ -9,6 +9,7 @@ import type { ResidentRow, RoomAssignmentRow, StayRow, Store } from '@/sample/st
 import {
   authorOf,
   byId,
+  hospitalSince,
   named,
   residentName,
   residentSummaries,
@@ -127,18 +128,6 @@ export function residentRoutes(store: Store): Routes {
     })
   }
 
-  /** The day they left for the hospital, when they are still there on a day. */
-  function awaySince(stayId: string, on: Day): Day | null {
-    const away = store.hospitalStays.find(
-      (row) =>
-        row.stayId === stayId &&
-        !row.voided &&
-        row.leftOn <= on &&
-        (row.returnedOn === null || row.returnedOn > on),
-    )
-
-    return away?.leftOn ?? null
-  }
 
   function occupancy(facilityId: string, on: Day): Occupancy {
     const stays = store.stays.filter(
@@ -176,7 +165,7 @@ export function residentRoutes(store: Store): Routes {
               startedOn: now?.startedOn ?? null,
               endedOn: now?.endedOn ?? null,
               nextStartsOn: next?.startedOn ?? null,
-              awaySince: now ? awaySince(now.stayId, on) : null,
+              awaySince: now ? hospitalSince(store, now.stayId, on) : null,
             }
           }),
         })),

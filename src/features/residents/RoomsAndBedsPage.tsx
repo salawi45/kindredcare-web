@@ -9,6 +9,7 @@ import { PageTop } from '@/components/PageTop'
 import { DayStepper } from '@/components/Stepper'
 import { Tag } from '@/components/Tag'
 import { cardClassName } from '@/components/ui/card'
+import { inlineLinkClassName } from '@/components/ui/control'
 import { isFree } from '@/lib/beds'
 import { useChoices } from '@/hooks/useChoices'
 import { useLoad } from '@/hooks/useLoad'
@@ -85,7 +86,10 @@ function HouseRooms({ occupancy }: { occupancy: Occupancy }) {
           {withoutRoom.map((resident, index) => (
             <span key={resident.id}>
               {index > 0 && ', '}
-              <Link to={`/residents/${resident.id}`} className="font-semibold underline">
+              <Link
+                to={`/residents/${resident.id}`}
+                className={cn(inlineLinkClassName, 'font-semibold')}
+              >
                 {calledName(resident)}
               </Link>
             </span>

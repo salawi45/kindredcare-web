@@ -15,13 +15,13 @@ import { FilesCard } from '@/components/FilesCard'
 import { NewFileForm } from '@/components/NewFileForm'
 import { ButtonLink, PageTop } from '@/components/PageTop'
 import { ChipsField, RecordForm, TextAreaField, TextField } from '@/components/RecordForm'
-import { STATUS_MESSAGES, statusLabel, STATUSES } from '@/features/facilities/licenses/words'
+import { STATUS_MESSAGES } from '@/features/facilities/licenses/words'
 import { nothing, together, useLoad } from '@/hooks/useLoad'
 import { missing, useRecordForm } from '@/hooks/useRecordForm'
 import { useSession } from '@/hooks/useSession'
 import { longDay } from '@/lib/days'
 import { typesByClass } from '@/lib/files'
-import { todayAt } from '@/lib/houses'
+import { statusLabel, STATUSES, todayAt } from '@/lib/houses'
 
 export function HouseStatusPage() {
   const { id = '', statusId = '' } = useParams()

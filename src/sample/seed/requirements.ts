@@ -11,7 +11,14 @@ import { ADMIN, AGENT } from '@/sample/seed/accounts'
 import { addSampleDocument } from '@/sample/seed/documents'
 import { documentTypeId, HOUSE_2 } from '@/sample/seed/houses'
 import { residentId } from '@/sample/seed/residents'
-import { CARE_POSITIONS, CPR, FIRST_AID, positionId, staffId } from '@/sample/seed/staff'
+import {
+  CARE_POSITIONS,
+  CPR,
+  FIRST_AID,
+  positionId,
+  RENEWED_NOT_MARKED,
+  staffId,
+} from '@/sample/seed/staff'
 import type { Store } from '@/sample/store'
 
 interface Item {
@@ -87,6 +94,37 @@ export function seedRequirements(store: Store, today: Day): void {
   }
 
   markPastDone(store, today)
+  markCertificatesDone(store, today)
+}
+
+/**
+ * Someone marked each certificate entry done once the newer certificate was on the staff
+ * record, on its effective date, except one renewal nobody marked yet (D-069).
+ */
+function markCertificatesDone(store: Store, today: Day): void {
+  const entries = entriesUntil(store, addMonths(today, 36), today).filter(
+    ({ key, requirement, newer, doneOn }) =>
+      requirement.rule.type === 'until_expiry' &&
+      newer !== null &&
+      doneOn === null &&
+      !key.endsWith(`|${RENEWED_NOT_MARKED}`),
+  )
+  for (const { key, dueOn, newer } of entries) {
+    // The first one can't be done before the person started, nor any after today.
+    const started = key.endsWith('|first') ? addDays(dueOn, -30) : ''
+    const effective = newer!.issuedOn ?? today
+    const latest = effective > started ? effective : started
+    const doneOn = latest < today ? latest : today
+    store.completions.push({
+      id: idOf('completion', key),
+      entry: key,
+      doneOn,
+      markedAt: `${doneOn}T18:45:00Z`,
+      markedById: pick(2, key) === 0 ? AGENT : ADMIN,
+      voided: null,
+    })
+    addSampleDocument(store, `entry:${key}`, 'Certificate', doneOn)
+  }
 }
 
 /**

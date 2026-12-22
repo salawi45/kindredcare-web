@@ -104,7 +104,7 @@ export function timingText({ rule, appliesTo }: Pick<Requirement, 'rule' | 'appl
     case 'after_return':
       return `Within ${daysText(rule.days)} of each return from the hospital`
     case 'until_expiry':
-      return 'When the certificate on the staff record expires'
+      return 'Within 30 days of the start, then when each certificate on the staff record expires'
   }
 }
 

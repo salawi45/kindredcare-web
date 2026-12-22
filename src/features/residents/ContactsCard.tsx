@@ -2,8 +2,10 @@ import type { ResidentContact } from '@/api/planned'
 import { CardRow, CardRows, CardSection, CardText, Loaded } from '@/components/CardSection'
 import { ButtonLink } from '@/components/PageTop'
 import { Tag } from '@/components/Tag'
+import { inlineLinkClassName } from '@/components/ui/control'
 import { AUTHORITIES, labelOf } from '@/features/residents/words'
 import type { Load } from '@/hooks/useLoad'
+import { cn } from '@/lib/utils'
 
 interface ContactsCardProps {
   residentId: string
@@ -55,9 +57,14 @@ function ContactDetail({ contact }: { contact: ResidentContact }) {
   return (
     <>
       <span className="block">{contact.relationship}</span>
-      <a href={`tel:${contact.phone}`} className="font-semibold text-foreground underline">
-        {contact.phone}
-      </a>
+      <span className="block">
+        <a
+          href={`tel:${contact.phone}`}
+          className={cn(inlineLinkClassName, 'font-semibold text-foreground')}
+        >
+          {contact.phone}
+        </a>
+      </span>
       {contact.email && <span className="block">{contact.email}</span>}
       {contact.authority && (
         <span className="block">{`May sign for: ${labelOf(AUTHORITIES, contact.authority)}`}</span>

@@ -124,6 +124,11 @@ export function weekdayAndDay(day: Day): string {
   return format(day, { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
+/** "Mon 21", where the month is said already */
+export function weekdayAndNumber(day: Day): string {
+  return `${format(day, { weekday: 'short' })} ${format(day, { day: 'numeric' })}`
+}
+
 /** "December 2026" */
 export function longMonth(month: Month): string {
   return format(firstDayOf(month), { month: 'long', year: 'numeric' })

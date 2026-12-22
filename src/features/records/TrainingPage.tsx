@@ -25,11 +25,12 @@ export function TrainingPage() {
         <ButtonLink to={`${TRAININGS}/${id}/edit`}>Edit</ButtonLink>
       </PageTop>
       <Loaded load={load} messages={TRAINING_MESSAGES}>
-        {({ heldOn, hours, delivery, participants, documents }) => (
+        {({ heldOn, hours, content, delivery, participants, documents }) => (
           <>
             <Details>
               <Detail label="Date">{longDay(heldOn)}</Detail>
               <Detail label="Length">{hoursText(hours)}</Detail>
+              <Detail label="Content">{content}</Detail>
               <Detail label="How it was given">{labelOf(DELIVERIES, delivery)}</Detail>
             </Details>
             <CardSection title="Who completed it">

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { entriesUntil, stateOf } from '@/sample/obligations'
 import { HOUSE_1 } from '@/sample/seed/houses'
 import { requirementId } from '@/sample/seed/requirements'
+import { CPR, staffId } from '@/sample/seed/staff'
 import type { Store } from '@/sample/store'
 import { entryId } from '@/sample/views'
 import { fill, goTo, openApp } from '@/test/app'
@@ -108,6 +109,65 @@ describe('an entry', () => {
     expect(await screen.findByText(/Only administrators open its files/)).toBeVisible()
     expect(screen.queryByRole('region', { name: 'Files' })).not.toBeInTheDocument()
     expect(answers.map(({ text }) => text).join()).not.toMatch(/\.(pdf|jpg|docx)/)
+  })
+})
+
+describe('an entry about a certificate', () => {
+  /** Omar's CPR ran out nine days ago, and nothing newer is recorded. */
+  const OMAR = staffId(7)
+
+  function omarsCpr(store: Store): string {
+    const entry = entriesUntil(store, TODAY, TODAY).find(
+      (row) =>
+        row.requirement.id === requirementId('CPR certificate') &&
+        row.staffMemberId === OMAR &&
+        row.doneOn === null,
+    )
+
+    return entryId(entry!.key)
+  }
+
+  test('cannot be marked done until a newer certificate is recorded', async () => {
+    const { api, store } = startSample()
+    const id = omarsCpr(store)
+    openApp(`/compliance/entries/${id}`)
+
+    const how = await card('How it gets done')
+    expect(how.getByRole('link', { name: 'Open the staff record' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Mark as done' })).not.toBeInTheDocument()
+    const refused = await api.fetch(`/api/obligations/${id}/completions`, {
+      method: 'POST',
+      body: JSON.stringify({ doneOn: TODAY }),
+    })
+    expect(refused.status).toBe(422)
+  })
+
+  test('stays open when a newer one is recorded, until a person marks it', async () => {
+    const { api, store } = startSample()
+    const id = omarsCpr(store)
+    const user = openApp('/home')
+    const [done, total] = await countOnHome()
+
+    const recorded = await api.fetch(`/api/staff-members/${OMAR}/certifications`, {
+      method: 'POST',
+      body: JSON.stringify({
+        certificationTypeId: CPR,
+        issuedOn: '2027-01-15',
+        expiresOn: '2029-01-15',
+      }),
+    })
+    expect(recorded.status).toBe(201)
+    expect(await countOnHome()).toEqual([done, total])
+
+    goTo(`/compliance/entries/${id}`)
+    expect(
+      await screen.findByText(/A newer certificate is on the staff record: CPR .*, effective Jan 15, 2027\./),
+    ).toBeVisible()
+    expect(screen.getByLabelText('Day it was done')).toHaveValue('2027-01-15')
+    await user.click(button('Mark as done'))
+    await card('Done on January 15, 2027')
+
+    expect(await countOnHome()).toEqual([done + 1, total])
   })
 })
 

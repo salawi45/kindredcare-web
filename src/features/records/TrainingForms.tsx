@@ -50,6 +50,7 @@ function TrainingForm({ training, staff }: { training?: Training; staff: StaffMe
       name: training?.name ?? '',
       heldOn: training?.heldOn ?? today(),
       hours: String(training?.hours ?? ''),
+      content: training?.content ?? '',
       delivery: (training?.delivery ?? '') as string,
       participantIds: training?.participants.map(({ id }) => id) ?? [],
     },
@@ -57,6 +58,7 @@ function TrainingForm({ training, staff }: { training?: Training; staff: StaffMe
       const problems: Violation[] = missing(draft, {
         name: 'Enter the name of the training.',
         heldOn: 'Enter a date.',
+        content: 'Say in a few words what it covered.',
         delivery: 'Choose how it was given.',
         participantIds: 'Choose who completed it.',
       })
@@ -92,6 +94,12 @@ function TrainingForm({ training, staff }: { training?: Training; staff: StaffMe
       />
       <TextField form={form} name="heldOn" type="date" max={today()} label="Date" />
       <TextField form={form} name="hours" label="Hours" hint="Such as 1.5." short />
+      <TextField
+        form={form}
+        name="content"
+        label="Content"
+        hint="What it covered, in one line."
+      />
       <ChipsField form={form} name="delivery" label="How it was given" options={DELIVERIES} />
       <CheckListField
         form={form}

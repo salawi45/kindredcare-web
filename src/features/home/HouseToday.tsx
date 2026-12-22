@@ -2,15 +2,17 @@ import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { listHouseNotes } from '@/api/notes'
 import { getOccupancy } from '@/api/occupancy'
-import type { HouseDashboard, ObligationState } from '@/api/planned'
+import type { HouseClosure, HouseDashboard, ObligationState } from '@/api/planned'
 import { getSchedule } from '@/api/schedule'
 import { CardRow, CardRows, CardSection, CardText, Loaded } from '@/components/CardSection'
+import { Tag } from '@/components/Tag'
 import { buttonVariants } from '@/components/ui/button'
 import { cardClassName } from '@/components/ui/card'
 import { useLoad } from '@/hooks/useLoad'
 import { freeBeds } from '@/lib/beds'
 import { longMonth, type Day, type Month } from '@/lib/days'
 import { hoursOf } from '@/lib/hours'
+import { statusLabel, statusText } from '@/lib/houses'
 import { entryName, STATE_LABELS, subjectName, whenText } from '@/lib/obligations'
 import { calledName } from '@/lib/people'
 import { factsOf, isThere, shiftAddress } from '@/lib/schedule'
@@ -19,20 +21,28 @@ import { count, listOf } from '@/lib/words'
 
 interface HouseTodayProps {
   house: HouseDashboard
+  /** Where it stands, when it is not open. */
+  closure?: HouseClosure
   month: Month
   today: Day
 }
 
 /** One house: what is done and late, who is on shift, the free beds and the notes of the day. */
-export function HouseToday({ house, month, today }: HouseTodayProps) {
+export function HouseToday({ house, closure, month, today }: HouseTodayProps) {
   const id = useId()
   const { facility } = house
 
   return (
     <section aria-labelledby={id} className="min-w-0 space-y-4">
-      <h2 id={id} className="text-2xl font-semibold">
-        {facility.name}
-      </h2>
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 id={id} className="text-2xl font-semibold">
+            {facility.name}
+          </h2>
+          {closure && <Tag tone="strong">{statusLabel(closure.status)}</Tag>}
+        </div>
+        {closure && <p className="text-muted-foreground">{statusText(closure)}</p>}
+      </div>
       <Counts house={house} month={month} />
       <OverdueCard house={house} />
       <ShiftsCard facilityId={facility.id} today={today} />

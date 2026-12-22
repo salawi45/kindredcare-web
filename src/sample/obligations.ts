@@ -13,7 +13,7 @@ import {
   type Month,
 } from '@/lib/days'
 import type { CalendarPeriod } from '@/api/planned'
-import type { CompletionRow, RequirementRow, Store } from '@/sample/store'
+import type { CertificationRow, CompletionRow, RequirementRow, Store } from '@/sample/store'
 
 /**
  * Works out every entry from the items, the people and the houses, each time it is asked.
@@ -30,9 +30,11 @@ export interface Entry {
   facilityIds: string[]
   period: string | null
   dueOn: Day
-  /** Someone marked it done, or a newer certificate is on the staff record. */
+  /** Someone marked it done. Nothing else does (D-069). */
   completion: CompletionRow | null
   doneOn: Day | null
+  /** For an item that follows a certificate: the newer one it can be marked done with. */
+  newer: CertificationRow | null
 }
 
 interface Subject {
@@ -199,6 +201,7 @@ function entriesFor(
       dueOn,
       completion,
       doneOn: completion?.doneOn ?? null,
+      newer: null,
     }
   }
 
@@ -243,6 +246,7 @@ function entriesFor(
       }
     }
     case 'until_expiry': {
+      // Only certificates with an expiry date can be followed.
       const held = store.certifications
         .filter(
           (row) =>
@@ -251,13 +255,18 @@ function entriesFor(
             row.expiresOn !== null,
         )
         .sort((a, b) => (a.expiresOn! < b.expiresOn! ? -1 : 1))
-      if (held.length === 0) return [entry('first', addDays(startsOn, 30))]
+      const newerThan = (expiresOn: Day | null) =>
+        held.find((row) => expiresOn === null || row.expiresOn! > expiresOn) ?? null
 
-      // A newer certificate is what makes the one before it done.
-      return held.map((row, index) => ({
-        ...entry(row.id, row.expiresOn!),
-        doneOn: held[index + 1] ? (held[index + 1].issuedOn ?? row.expiresOn) : null,
-      }))
+      // Recording a certificate opens its entry and closes none: a person marks each one
+      // done, once a newer certificate is on the staff record (D-069).
+      return [
+        { ...entry('first', addDays(startsOn, 30)), newer: newerThan(null) },
+        ...held.map((row) => ({
+          ...entry(row.id, row.expiresOn!),
+          newer: newerThan(row.expiresOn),
+        })),
+      ]
     }
   }
 }

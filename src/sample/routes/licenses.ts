@@ -1,4 +1,5 @@
 import type {
+  HouseClosure,
   HouseStatuses,
   HouseStatusRecord,
   HouseStatusSummary,
@@ -144,6 +145,15 @@ export function licenseRoutes(store: Store): Routes {
       },
     ),
 
+    'GET /api/facility-closures': () =>
+      store.facilities.flatMap(({ id }): HouseClosure[] => {
+        // A change can't start after today, so the latest is where the house stands.
+        const [now] = statusesOf(id)
+
+        return now && now.status !== 'open'
+          ? [{ ...statusSummary(now), facility: named(store.facilities, id) }]
+          : []
+      }),
     'GET /api/facilities/:id/statuses': ({ params }) => {
       const answer: HouseStatuses = {
         statuses: statusesOf(params.id).map(statusSummary),

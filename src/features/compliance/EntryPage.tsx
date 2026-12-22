@@ -7,6 +7,7 @@ import { Detail, Details } from '@/components/Details'
 import { Notice } from '@/components/Notice'
 import { ButtonLink, PageTop } from '@/components/PageTop'
 import { StateTag } from '@/components/StateTag'
+import { inlineLinkClassName } from '@/components/ui/control'
 import { DoneCard } from '@/features/compliance/DoneCard'
 import { EntryNotesCard } from '@/features/compliance/EntryNotesCard'
 import { ProofCard } from '@/features/compliance/ProofCard'
@@ -91,7 +92,7 @@ function EntryDetails({ entry, today }: { entry: Obligation; today: string }) {
       <Detail label="What is asked">{requirement.description}</Detail>
       <Detail label="For">
         {person ? (
-          <Link to={person} className="underline">
+          <Link to={person} className={inlineLinkClassName}>
             {subjectName(entry)}
           </Link>
         ) : (
@@ -104,7 +105,7 @@ function EntryDetails({ entry, today }: { entry: Obligation; today: string }) {
       </Detail>
       <Detail label="How often">{timingText(requirement)}</Detail>
       <Detail label="Rule">
-        <Link to={`/compliance/items/${requirement.id}`} className="underline">
+        <Link to={`/compliance/items/${requirement.id}`} className={inlineLinkClassName}>
           {requirement.citation ?? requirement.name}
         </Link>
         {`, ${validationText(requirement).replace(/^./, (letter) => letter.toLowerCase())}`}

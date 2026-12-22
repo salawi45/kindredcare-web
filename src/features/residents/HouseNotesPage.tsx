@@ -8,6 +8,7 @@ import { PageTop } from '@/components/PageTop'
 import { DayStepper } from '@/components/Stepper'
 import { Tag } from '@/components/Tag'
 import { cardClassName } from '@/components/ui/card'
+import { inlineLinkClassName } from '@/components/ui/control'
 import { useChoices } from '@/hooks/useChoices'
 import { useLoad } from '@/hooks/useLoad'
 import { isDay, longDay, momentText } from '@/lib/days'
@@ -67,7 +68,10 @@ function NoteList({ notes }: { notes: HouseNote[] }) {
           {notes.map((note) => (
             <li key={note.id} className="space-y-1.5 px-5 py-4">
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Link to={`/residents/${note.resident.id}`} className="font-semibold underline">
+                <Link
+                  to={`/residents/${note.resident.id}`}
+                  className={cn(inlineLinkClassName, 'font-semibold')}
+                >
                   {calledName(note.resident)}
                 </Link>
                 {note.kind === 'admission' && <Tag>Admission note</Tag>}

@@ -1,12 +1,15 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
+import type { ShiftPlan } from '@/api/planned'
 import { HOUSE_1, HOUSE_2, shiftId } from '@/sample/seed/houses'
+import { residentId } from '@/sample/seed/residents'
 import { staffId } from '@/sample/seed/staff'
 import type { Store } from '@/sample/store'
 import { goTo, openApp } from '@/test/app'
 import { startSample } from '@/test/sample'
 
 /** The sample day is Wednesday, January 20, 2027, at noon. */
+const TODAY = '2027-01-20'
 const TOMORROW = '2027-01-21'
 const YESTERDAY = '2027-01-19'
 
@@ -114,11 +117,11 @@ test('who came instead shows on the week and on the attendance report', async ()
   await screen.findByRole('heading', { name: 'House I, January 2027' })
   const row = screen
     .getAllByRole('row')
-    .find((line) => /Tue, Jan 19.*Day/.test(line.textContent ?? ''))
+    .find((line) => /^Tue 19Day/.test(line.textContent ?? ''))
   const cells = within(row!).getAllByRole('cell')
-  expect(cells[1]).toHaveTextContent('Planned: Marcus Fictional')
-  expect(cells[2]).toHaveTextContent('Worked: Lena Invented, instead of Marcus Fictional')
-  expect(cells[3]).toHaveTextContent('Did not work: Marcus Fictional')
+  expect(cells[0]).toHaveTextContent('Planned: Marcus Fictional')
+  expect(cells[1]).toHaveTextContent('Worked: Lena Invented, instead of Marcus Fictional')
+  expect(cells[2]).toHaveTextContent('Did not work: Marcus Fictional')
 })
 
 test('a shift that has not started cannot be marked as worked', async () => {
@@ -144,6 +147,31 @@ test('a resident has one caregiver on a shift, and those without one are counted
   await user.click(within(first).getByRole('radio', { name: 'Nobody' }))
   expect(await screen.findByText('1 resident with no caregiver')).toBeVisible()
   expect(within(first).getAllByRole('radio', { checked: true })).toHaveLength(1)
+})
+
+test('someone at the hospital needs no caregiver, and is not counted without one', async () => {
+  const { api } = startSample()
+  const address = `/api/facilities/${HOUSE_2}/schedule/${TODAY}/${DAY_2}`
+  openApp(`/schedule/${HOUSE_2}/${TODAY}/${DAY_2}`)
+  const residents = await card('Who looks after whom')
+  const away = (await residents.findByText('Leonard Madeup')).closest('li')!
+
+  expect(within(away).getByText('At the hospital')).toBeVisible()
+  expect(within(away).queryByRole('radiogroup')).not.toBeInTheDocument()
+  const plan = (await (await api.fetch(address)).json()) as ShiftPlan
+  const alone = plan.residents.filter(
+    ({ atHospitalSince, shiftAssignmentId }) => !atHospitalSince && !shiftAssignmentId,
+  )
+  expect(plan.residentsWithoutCaregiver).toBe(alone.length)
+
+  const caregiver = plan.people.find(({ givesCare }) => givesCare)!
+  const given = await api.fetch(`${address}/residents`, {
+    method: 'PATCH',
+    body: JSON.stringify({
+      residents: [{ residentId: residentId(9), shiftAssignmentId: caregiver.id }],
+    }),
+  })
+  expect(given.status).toBe(422)
 })
 
 test('copying the week before adds its people, and names who was left out', async () => {

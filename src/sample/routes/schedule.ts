@@ -7,6 +7,7 @@ import {
   hasStarted,
   overlapping,
   refusal,
+  residentsInCare,
   residentsOn,
   rowsOf,
   shiftPlan,
@@ -116,10 +117,11 @@ export function scheduleRoutes(store: Store): Routes {
       const shift = shiftOf(params.id, params.shiftId)
       const day = dayIn(params.day, 'day')
       const rows = rowsOf(store, shift.id, day)
-      const living = residentsOn(store, shift.facilityId, day)
+      // Someone at the hospital that day needs no caregiver.
+      const inCare = residentsInCare(store, shift.facilityId, day)
       const changes = Array.isArray(body.residents) ? body.residents : []
       for (const { residentId, shiftAssignmentId } of changes) {
-        const known = living.some((stay) => stay.residentId === residentId)
+        const known = inCare.some((stay) => stay.residentId === residentId)
         if (!known || (shiftAssignmentId && !rows.some(({ id }) => id === shiftAssignmentId))) {
           throw invalid(['residents', 'Choose a resident and a caregiver of this shift.'])
         }

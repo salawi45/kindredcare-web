@@ -1,5 +1,5 @@
 import { completeObligation, voidCompletion } from '@/api/obligations'
-import type { CompletionVoidReason, Obligation } from '@/api/planned'
+import type { CertificateOnRecord, CompletionVoidReason, Obligation } from '@/api/planned'
 import { CardRow, CardRows, CardSection, CardText } from '@/components/CardSection'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { ButtonLink } from '@/components/PageTop'
@@ -15,23 +15,30 @@ interface DoneCardProps {
   onChanged: (entry: Obligation) => void
 }
 
-/** Done means a person said so, and which day it was done (D-047). */
+/**
+ * Done means a person said so, and which day it was done (D-047). For an item about a
+ * certificate too, and only once a newer one is on the staff record (D-069).
+ */
 export function DoneCard({ entry, today, onChanged }: DoneCardProps) {
-  const { completion, doneOn, voidedCompletions, requirement, subject } = entry
-  const byCertificate = requirement.rule.type === 'until_expiry'
+  const { completion, doneOn, voidedCompletions, requirement, subject, newerCertificate } = entry
+  const waitsForCertificate =
+    requirement.rule.type === 'until_expiry' && newerCertificate === null && !completion
 
   return (
     <CardSection
       title={
-        doneOn ? `Done on ${longDate(doneOn)}` : byCertificate ? 'How it gets done' : 'Mark it done'
+        doneOn
+          ? `Done on ${longDate(doneOn)}`
+          : waitsForCertificate
+            ? 'How it gets done'
+            : 'Mark it done'
       }
     >
-      {byCertificate ? (
+      {waitsForCertificate ? (
         <CardText>
           <p>
-            {doneOn
-              ? 'A newer certificate is on the staff record.'
-              : 'This follows the certificate on the staff record. When the new one is there, this is done.'}
+            This follows the certificate on the staff record. Once a newer one is recorded
+            there, it can be marked done here.
           </p>
           {subject.staffMember && (
             <ButtonLink to={`/staff/${subject.staffMember.id}`}>Open the staff record</ButtonLink>
@@ -62,6 +69,9 @@ export function DoneCard({ entry, today, onChanged }: DoneCardProps) {
         </CardText>
       ) : (
         <CardText>
+          {newerCertificate && (
+            <p>{`A newer certificate is on the staff record: ${newerText(newerCertificate)}.`}</p>
+          )}
           <DoneForm entry={entry} today={today} onChanged={onChanged} />
         </CardText>
       )}
@@ -80,10 +90,17 @@ export function DoneCard({ entry, today, onChanged }: DoneCardProps) {
   )
 }
 
+/** "CPR, effective Jan 12, 2027", or without a date when none was recorded. */
+function newerText({ type, issuedOn }: CertificateOnRecord): string {
+  return issuedOn ? `${type.name}, effective ${shortDay(issuedOn)}` : type.name
+}
+
 function DoneForm({ entry, today, onChanged }: DoneCardProps) {
   const { call } = useSession()
+  // For a certificate, the day starts on the newer one's effective date.
+  const effective = entry.newerCertificate?.issuedOn
   const form = useRecordForm({
-    initial: { doneOn: today },
+    initial: { doneOn: effective && effective < today ? effective : today },
     check: (draft) => missing(draft, { doneOn: 'Enter the day it was done.' }),
     send: ({ doneOn }) => call(completeObligation(entry.id, doneOn)),
     onSaved: onChanged,

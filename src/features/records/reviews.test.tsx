@@ -20,16 +20,24 @@ describe('training sessions', () => {
     await user.click(button('Record it'))
     expect(await screen.findByText('Enter how many hours, such as 1.5.')).toBeVisible()
     expect(screen.getByText('Choose who completed it.')).toBeVisible()
+    expect(screen.getByText('Say in a few words what it covered.')).toBeVisible()
 
     fill('Hours', '1.5')
+    fill('Content', 'Sample topics, covered in order')
     await user.click(screen.getByRole('radio', { name: 'Online' }))
     await user.click(screen.getByRole('checkbox', { name: 'Lena Invented' }))
     await user.click(button('Record it'))
 
     await heading('Sample Training')
     expect(screen.getByText('1.5 hours')).toBeVisible()
+    expect(screen.getByText('Sample topics, covered in order')).toBeVisible()
     const [first] = (await (await api.fetch('/api/trainings')).json()) as Training[]
-    expect(first).toMatchObject({ name: 'Sample Training', hours: 1.5, participantCount: 1 })
+    expect(first).toMatchObject({
+      name: 'Sample Training',
+      hours: 1.5,
+      content: 'Sample topics, covered in order',
+      participantCount: 1,
+    })
   })
 })
 

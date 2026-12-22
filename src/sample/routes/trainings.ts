@@ -20,19 +20,20 @@ export function trainingRoutes(store: Store): Routes {
   const reviews = () => store.fileReviews.filter(({ voided }) => !voided)
 
   function trainingSummary(row: TrainingRow): TrainingSummary {
-    const { id, name, heldOn, hours, delivery, participantIds } = row
+    const { id, name, heldOn, hours, content, delivery, participantIds } = row
 
-    return { id, name, heldOn, hours, delivery, participantCount: participantIds.length }
+    return { id, name, heldOn, hours, content, delivery, participantCount: participantIds.length }
   }
 
   function trainingView(row: TrainingRow, isAdministrator: boolean): Training {
-    const { id, name, heldOn, hours, delivery, participantIds } = row
+    const { id, name, heldOn, hours, content, delivery, participantIds } = row
 
     return {
       id,
       name,
       heldOn,
       hours,
+      content,
       delivery,
       participants: participantIds.map((person) => staffName(store, person)),
       documents: documentsOf(store, `training:${id}`, isAdministrator),
@@ -52,6 +53,7 @@ export function trainingRoutes(store: Store): Routes {
       name: fields.text('name'),
       heldOn: fields.day('heldOn'),
       hours: real ? hours : 0,
+      content: fields.text('content', 150),
       delivery: fields.oneOf(
         'delivery',
         ['in_person', 'online', 'hands_on'],

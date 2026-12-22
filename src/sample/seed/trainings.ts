@@ -7,17 +7,52 @@ import { documentTypeId } from '@/sample/seed/houses'
 import { staffId } from '@/sample/seed/staff'
 import type { Store } from '@/sample/store'
 
-/** Name, held so many days ago, hours, how, and the numbers of the people. */
-const TRAININGS: [string, number, number, TrainingDelivery, number[]][] = [
-  ['Cognitive Impairment and Mental Health, Annual Refresher', 12, 2, 'online', [4, 6, 8, 11]],
-  ['Infection Control and Prevention, Annual', 48, 1, 'in_person', [3, 5, 7, 9, 12, 13]],
-  ['Fire and Life Safety', 97, 1.5, 'hands_on', [3, 4, 5, 6, 7, 8, 9]],
-  ['Cognitive Impairment and Mental Health Training, 6 hours', 152, 6, 'online', [12, 13]],
-  ['Elopement Prevention and Response', 188, 1, 'in_person', [1, 3, 4, 5, 6]],
+/** Name, held so many days ago, hours, content, how, and the numbers of the people. */
+const TRAININGS: [string, number, number, string, TrainingDelivery, number[]][] = [
+  [
+    'Cognitive Impairment and Mental Health, Annual Refresher',
+    12,
+    2,
+    'Calming approaches, changes in behavior, when to call the nurse',
+    'online',
+    [4, 6, 8, 11],
+  ],
+  [
+    'Infection Control and Prevention, Annual',
+    48,
+    1,
+    'Hand washing, gloves and masks, cleaning shared surfaces',
+    'in_person',
+    [3, 5, 7, 9, 12, 13],
+  ],
+  [
+    'Fire and Life Safety',
+    97,
+    1.5,
+    'Alarms, extinguishers, moving residents to the meeting point',
+    'hands_on',
+    [3, 4, 5, 6, 7, 8, 9],
+  ],
+  [
+    'Cognitive Impairment and Mental Health Training, 6 hours',
+    152,
+    6,
+    'The six required topics, with the end-of-course check',
+    'online',
+    [12, 13],
+  ],
+  [
+    'Elopement Prevention and Response',
+    188,
+    1,
+    'Door alarms, the search plan, who to call first',
+    'in_person',
+    [1, 3, 4, 5, 6],
+  ],
 ]
 
 export function seedTrainings(store: Store, today: Day): void {
-  for (const [name, daysAgo, hours, delivery, people] of TRAININGS) {
+  for (const [name, daysAgo, hours, content, delivery, people] of TRAININGS) {
     const id = idOf('training', name)
     const heldOn = addDays(today, -daysAgo)
     store.trainings.push({
@@ -25,6 +60,7 @@ export function seedTrainings(store: Store, today: Day): void {
       name,
       heldOn,
       hours,
+      content,
       delivery,
       participantIds: people.map(staffId),
       voided: false,

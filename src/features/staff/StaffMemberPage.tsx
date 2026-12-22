@@ -4,6 +4,7 @@ import { listDocuments } from '@/api/documents'
 import { listObligationsOf } from '@/api/obligations'
 import { getFinalNote, getStaffMember, listWarnings, type StaffMember } from '@/api/staff'
 import { listTrainings } from '@/api/trainings'
+import { getUser, type User } from '@/api/users'
 import { CardRow, CardRows, CardSection, CardText, Loaded } from '@/components/CardSection'
 import { Detail, Details } from '@/components/Details'
 import { DueCard } from '@/components/DueCard'
@@ -38,6 +39,9 @@ export function StaffMemberPage() {
   const finalNote = useLoad(withPrivate ? getFinalNote(id) : null)
   const person = staff.result?.ok ? staff.result.data : null
   const inactive = person?.status === 'separated'
+  // Only administrators see which login it is, and change it (D-061).
+  const accountId = isAdministrator ? (person?.accountId ?? null) : null
+  const login = useLoad(accountId ? getUser(accountId) : null).result
 
   return (
     <>
@@ -49,6 +53,11 @@ export function StaffMemberPage() {
         {person && (
           <>
             <ButtonLink to={`/staff/${id}/edit`}>Edit</ButtonLink>
+            {isAdministrator && (person.accountId !== null || !inactive) && (
+              <ButtonLink to={`/staff/${id}/login`}>
+                {person.accountId === null ? 'Link a login' : 'Change login'}
+              </ButtonLink>
+            )}
             <ButtonLink to={`/staff/${id}/inactive`}>
               {inactive ? 'Change last day' : 'Make inactive'}
             </ButtonLink>
@@ -58,7 +67,7 @@ export function StaffMemberPage() {
       <Loaded load={staff} messages={STAFF_MESSAGES}>
         {(loaded) => (
           <>
-            <WorkDetails person={loaded} />
+            <WorkDetails person={loaded} login={login?.ok ? login.data : null} />
             <div className="grid items-start gap-5 lg:grid-cols-2">
               <div className="min-w-0 space-y-5">
                 <AssignmentsCard
@@ -106,8 +115,10 @@ export function StaffMemberPage() {
   )
 }
 
-function WorkDetails({ person }: { person: StaffMember }) {
+function WorkDetails({ person, login }: { person: StaffMember; login: User | null }) {
   const { workEmail, workPhone, hireDate, separationDate, accountId } = person
+  let loginText = accountId ? 'Has a login' : 'None'
+  if (login) loginText = login.active ? login.email : `${login.email}, deactivated`
 
   return (
     <Details>
@@ -115,7 +126,7 @@ function WorkDetails({ person }: { person: StaffMember }) {
       <Detail label="Work phone">{workPhone ?? 'None recorded'}</Detail>
       <Detail label="Hire date">{shortDay(hireDate)}</Detail>
       {separationDate && <Detail label="Last day">{shortDay(separationDate)}</Detail>}
-      <Detail label="Login">{accountId ? 'Has a login' : 'None'}</Detail>
+      <Detail label="Login">{loginText}</Detail>
     </Details>
   )
 }

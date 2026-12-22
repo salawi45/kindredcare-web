@@ -58,7 +58,7 @@ const PEOPLE: Person[] = [
   { first: 'Priya', last: 'Example', position: 'Delegating nurse', houses: [HOUSE_1, HOUSE_2], hired: 980, cpr: 400, other: ['Registered nurse (RN)', 250], education: ['bachelor', 'Sample School of Nursing'] },
   { first: 'Marcus', last: 'Fictional', position: 'Care manager', houses: [HOUSE_1], hired: 760, cpr: 52, firstAid: 300, education: ['associate', 'Example Community College'] },
   { first: 'Tessa', last: 'Placeholder', position: 'Lead CNA', houses: [HOUSE_1], hired: 690, cpr: 180, firstAid: 24, other: ['Certified nursing assistant I (CNA-I)', 410], education: ['high_school', null] },
-  { first: 'Jonah', last: 'Demo', position: 'Lead CNA', houses: [HOUSE_2], hired: 610, cpr: 280, firstAid: 280, other: ['Certified nursing assistant I (CNA-I)', 78], education: ['trade_certificate', 'Sample Training Center'] },
+  { first: 'Jonah', last: 'Demo', position: 'Lead CNA', houses: [HOUSE_2], hired: 610, cpr: 722, firstAid: 280, other: ['Certified nursing assistant I (CNA-I)', 78], education: ['trade_certificate', 'Sample Training Center'] },
   { first: 'Lena', last: 'Invented', position: 'CNA', houses: [HOUSE_1], hired: 520, cpr: 85, firstAid: 85, other: ['Certified nursing assistant I (CNA-I)', 300], education: ['high_school', null] },
   { first: 'Omar', last: 'Specimen', position: 'CNA', houses: [HOUSE_1], hired: 455, cpr: -9, firstAid: 140, other: ['Certified nursing assistant I (CNA-I)', 200], education: ['some_college', 'Example Community College'] },
   { first: 'Ruth', last: 'Pretend', position: 'CNA', houses: [HOUSE_2], hired: 400, cpr: 330, firstAid: 330, other: ['Certified nursing assistant I (CNA-I)', 160], education: ['high_school', null] },
@@ -70,6 +70,17 @@ const PEOPLE: Person[] = [
   { first: 'Dana', last: 'Example', position: null, houses: [HOUSE_1], hired: 6, education: ['associate', 'Example State College'] },
   { first: 'Hugo', last: 'Placeholder', position: 'CNA', houses: [HOUSE_2], hired: 470, left: 5, cpr: 230, firstAid: 230, other: ['Certified nursing assistant I (CNA-I)', 230], education: ['high_school', null] },
 ]
+
+/** The certificate someone had before the one above: whose, which, and when it ran out. */
+const RENEWED: [person: number, type: string, expired: number][] = [
+  [3, 'CPR (with hands-on part)', -650],
+  [8, 'First aid', -390],
+  // Renewed a week ago. Nobody marked its entry done yet, so it is late (D-069).
+  [5, 'CPR (with hands-on part)', -4],
+]
+
+/** The CPR certificate that was renewed and whose entry is still open. */
+export const RENEWED_NOT_MARKED = idOf('certification', 5, 'CPR (with hands-on part)', 'before')
 
 export function staffId(number: number): string {
   return idOf('staff', number)
@@ -102,6 +113,8 @@ export function seedStaff(store: Store, today: Day): void {
     { id: AGENT, email: 'agent@example.test', role: 'agent', active: true, mustChangePassword: false, createdAt: listed },
     { id: idOf('user', 3), email: 'nurse@example.test', role: 'administrator', active: true, mustChangePassword: false, createdAt: listed },
     { id: idOf('user', 4), email: 'former@example.test', role: 'agent', active: false, mustChangePassword: false, createdAt: listed },
+    // Nobody's yet, to link to someone.
+    { id: idOf('user', 5), email: 'caregiver@example.test', role: 'agent', active: true, mustChangePassword: false, createdAt: listed },
   )
   const accounts: Record<number, string> = {
     1: ADMIN,
@@ -174,6 +187,16 @@ function addPerson(
     const expiresOn = addDays(today, days)
     store.certifications.push({
       id: idOf('certification', number, type),
+      staffMemberId: id,
+      typeId: certificationTypeId(type),
+      issuedOn: addDays(expiresOn, -730),
+      expiresOn,
+    })
+  }
+  for (const [, type, expired] of RENEWED.filter(([person]) => person === number)) {
+    const expiresOn = addDays(today, expired)
+    store.certifications.push({
+      id: idOf('certification', number, type, 'before'),
       staffMemberId: id,
       typeId: certificationTypeId(type),
       issuedOn: addDays(expiresOn, -730),

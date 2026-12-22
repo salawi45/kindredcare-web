@@ -4,6 +4,7 @@ import type { ShiftPlan } from '@/api/planned'
 import { assignShiftResidents } from '@/api/schedule'
 import { CardSection, CardText } from '@/components/CardSection'
 import { FailureNotice } from '@/components/FailureNotice'
+import { Tag } from '@/components/Tag'
 import { Button } from '@/components/ui/button'
 import { ChipFilter } from '@/components/ui/chip-filter'
 import { useSession } from '@/hooks/useSession'
@@ -25,7 +26,12 @@ export function ShiftResidentsCard({ plan, onChanged }: ShiftResidentsCardProps)
   const [failed, setFailed] = useState<{ failure: Failure; again: () => void } | null>(null)
   const { facility, day, shift, residents } = plan
   const caregivers = plan.people.filter((person) => isThere(person) && person.givesCare)
-  const alone = residents.filter(({ shiftAssignmentId }) => shiftAssignmentId === null)
+  // Someone at the hospital needs no caregiver on this shift, and comes last.
+  const inCare = residents.filter(({ atHospitalSince }) => atHospitalSince === null)
+  const away = residents.filter(({ atHospitalSince }) => atHospitalSince !== null)
+  const alone = inCare.filter(({ shiftAssignmentId }) => shiftAssignmentId === null)
+  // Without a caregiver, there is nobody to give the others to yet.
+  const shown = caregivers.length > 0 ? [...inCare, ...away] : away
 
   function assign(changes: { residentId: string; shiftAssignmentId: string | null }[]) {
     if (working) return
@@ -62,7 +68,7 @@ export function ShiftResidentsCard({ plan, onChanged }: ShiftResidentsCardProps)
         alone.length > 0 &&
         caregivers.length > 0 && (
           <Button variant="outline" onClick={shareOut}>
-            {alone.length === residents.length ? 'Share them out' : 'Share out the others'}
+            {alone.length === inCare.length ? 'Share them out' : 'Share out the others'}
           </Button>
         )
       }
@@ -73,12 +79,12 @@ export function ShiftResidentsCard({ plan, onChanged }: ShiftResidentsCardProps)
         </CardText>
       )}
       {residents.length === 0 && <CardText>Nobody lives here on this day.</CardText>}
-      {residents.length > 0 && caregivers.length === 0 && (
+      {inCare.length > 0 && caregivers.length === 0 && (
         <CardText>Add a caregiver to this shift first.</CardText>
       )}
-      {residents.length > 0 && caregivers.length > 0 && (
+      {shown.length > 0 && (
         <ul className="divide-y border-t">
-          {residents.map(({ resident, room, shiftAssignmentId }) => (
+          {shown.map(({ resident, room, atHospitalSince, shiftAssignmentId }) => (
             <li
               key={resident.id}
               className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3"
@@ -89,25 +95,29 @@ export function ShiftResidentsCard({ plan, onChanged }: ShiftResidentsCardProps)
                   {room ?? 'No room yet'}
                 </span>
               </p>
-              <ChipFilter
-                aria-label={`Who looks after ${calledName(resident)}?`}
-                options={[
-                  ...caregivers.map(({ id, staffMember }) => ({
-                    value: id,
-                    label: nameOf(staffMember),
-                  })),
-                  { value: NOBODY, label: 'Nobody' },
-                ]}
-                value={shiftAssignmentId ?? NOBODY}
-                onValueChange={(value) =>
-                  assign([
-                    {
-                      residentId: resident.id,
-                      shiftAssignmentId: value === NOBODY ? null : value,
-                    },
-                  ])
-                }
-              />
+              {atHospitalSince !== null ? (
+                <Tag>At the hospital</Tag>
+              ) : (
+                <ChipFilter
+                  aria-label={`Who looks after ${calledName(resident)}?`}
+                  options={[
+                    ...caregivers.map(({ id, staffMember }) => ({
+                      value: id,
+                      label: nameOf(staffMember),
+                    })),
+                    { value: NOBODY, label: 'Nobody' },
+                  ]}
+                  value={shiftAssignmentId ?? NOBODY}
+                  onValueChange={(value) =>
+                    assign([
+                      {
+                        residentId: resident.id,
+                        shiftAssignmentId: value === NOBODY ? null : value,
+                      },
+                    ])
+                  }
+                />
+              )}
             </li>
           ))}
         </ul>

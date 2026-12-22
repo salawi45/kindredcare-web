@@ -3,9 +3,9 @@ import type { HouseStatuses } from '@/api/planned'
 import { CardRow, CardRows, CardSection, CardText, Loaded } from '@/components/CardSection'
 import { ButtonLink } from '@/components/PageTop'
 import { Tag } from '@/components/Tag'
-import { statusLabel, statusText } from '@/features/facilities/licenses/words'
 import type { Load } from '@/hooks/useLoad'
 import { useSession } from '@/hooks/useSession'
+import { statusLabel, statusText } from '@/lib/houses'
 import { count } from '@/lib/words'
 
 interface HouseStatusCardProps {

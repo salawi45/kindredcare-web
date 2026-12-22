@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { HOUSE_1, roomId } from '@/sample/seed/houses'
+import { HOUSE_1, HOUSE_2, roomId } from '@/sample/seed/houses'
 import { goTo, openApp } from '@/test/app'
 import { startSample } from '@/test/sample'
 
@@ -49,4 +49,23 @@ test('Home has one free bed less once someone moved in', async () => {
   goTo('/home')
 
   expect(await screen.findByText('No bed is free.')).toBeVisible()
+})
+
+test('a closed house says so on Home and in the list of locations', async () => {
+  const { api } = startSample()
+  const closing = await api.fetch(`/api/facilities/${HOUSE_2}/statuses`, {
+    method: 'POST',
+    body: JSON.stringify({ status: 'closed', reason: 'Sample reason.', startedOn: '2027-01-18' }),
+  })
+  expect(closing.status).toBe(201)
+  openApp('/home')
+
+  const house = await card('House II')
+  expect(house.getByText('Closed')).toBeVisible()
+  expect(house.getByText('Since Jan 18, 2027')).toBeVisible()
+  expect((await card('House I')).queryByText('Closed')).not.toBeInTheDocument()
+
+  goTo('/locations')
+  expect(await screen.findByRole('link', { name: /^House II.*Closed/ })).toBeVisible()
+  expect(screen.getByRole('link', { name: /^House I\b/ })).not.toHaveTextContent('Closed')
 })

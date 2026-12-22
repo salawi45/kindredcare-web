@@ -103,3 +103,30 @@ test('a warning needs a date', async () => {
 
   expect(await (await card('Warnings and probation')).findByText('Jan 18, 2027')).toBeVisible()
 })
+
+test('an administrator links a login to a staff member', async () => {
+  const { store } = startSample()
+  const user = openApp(`/staff/${OMAR}`)
+  await heading('Omar Specimen')
+  await user.click(screen.getByRole('link', { name: 'Link a login' }))
+  const login = await screen.findByLabelText('Login')
+  // The agent's login is Lena's, so it isn't offered.
+  expect(within(login).queryByRole('option', { name: /^agent@/ })).not.toBeInTheDocument()
+  await user.selectOptions(login, within(login).getByRole('option', { name: /^caregiver@/ }))
+  await user.click(button('Save'))
+
+  await heading('Omar Specimen')
+  expect(await screen.findByText('caregiver@example.test')).toBeVisible()
+  expect(store.staff.find(({ id }) => id === OMAR)?.accountId).toBe(
+    store.users.find(({ email }) => email === 'caregiver@example.test')?.id,
+  )
+})
+
+test('an agent is offered no login control', async () => {
+  startSample('agent')
+  openApp(`/staff/${LENA}`)
+  await heading('Lena Invented')
+
+  expect(screen.getByText('Has a login')).toBeVisible()
+  expect(screen.queryByRole('link', { name: /login/i })).not.toBeInTheDocument()
+})

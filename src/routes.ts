@@ -110,6 +110,7 @@ import { MakeInactivePage } from '@/features/staff/MakeInactivePage'
 import { NewStaffFilePage } from '@/features/staff/NewStaffFilePage'
 import { NewStaffPage } from '@/features/staff/NewStaffPage'
 import { NewWarningPage } from '@/features/staff/NewWarningPage'
+import { StaffLoginPage } from '@/features/staff/StaffLoginPage'
 import { StaffPage } from '@/features/staff/StaffPage'
 import { StaffMemberPage } from '@/features/staff/StaffMemberPage'
 import { NewUserPage } from '@/features/users/NewUserPage'
@@ -184,6 +185,7 @@ export const ROUTES: AppRoute[] = [
   { path: '/staff/:id', page: StaffMemberPage },
   { path: '/staff/:id/edit', page: EditStaffPage },
   { path: '/staff/:id/inactive', page: MakeInactivePage },
+  { path: '/staff/:id/login', page: StaffLoginPage, administratorsOnly: true },
   { path: '/staff/:id/houses/new', page: NewHousePage },
   { path: '/staff/:id/houses/:entryId/edit', page: EditHousePage },
   { path: '/staff/:id/positions/new', page: NewPositionPage },

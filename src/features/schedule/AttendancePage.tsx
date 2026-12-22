@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { cardClassName } from '@/components/ui/card'
 import { useChoices } from '@/hooks/useChoices'
 import { useLoad } from '@/hooks/useLoad'
-import { isMonth, longMonth, monthOf, moveMonth, weekdayAndDay } from '@/lib/days'
+import { isMonth, longMonth, monthOf, moveMonth, weekdayAndNumber } from '@/lib/days'
 import { chosenHouse, todayAt } from '@/lib/houses'
 import { nameOf } from '@/lib/people'
 import { cn } from '@/lib/utils'
@@ -84,12 +84,21 @@ function Attendance({ houses }: { houses: Facility[] }) {
   )
 }
 
-const COLUMNS = ['Day', 'Shift', 'Planned', 'Worked', 'Did not work']
+const COLUMNS = ['Shift', 'Planned', 'Worked', 'Did not work']
 
-/** On a phone each shift is a block, with the name of the column before each cell. */
+/**
+ * The three lists of names share the width equally, so a long "instead of" never squeezes
+ * the others. On a phone each shift is a block, with the name of the column before each cell.
+ */
 function AttendanceTable({ shifts }: { shifts: ScheduledShift[] }) {
   return (
-    <table className="w-full border-collapse text-left max-md:block">
+    <table className="w-full table-fixed border-collapse text-left max-md:block">
+      <colgroup>
+        <col className="w-24" />
+        <col />
+        <col />
+        <col />
+      </colgroup>
       <thead className="max-md:hidden">
         <tr className="border-t bg-muted">
           {COLUMNS.map((column) => (
@@ -109,10 +118,13 @@ function AttendanceTable({ shifts }: { shifts: ScheduledShift[] }) {
               key={`${day} ${shift.id}`}
               className="border-t align-top break-inside-avoid max-md:block max-md:py-3"
             >
-              <th scope="row" className="px-5 py-2.5 font-semibold whitespace-nowrap max-md:block max-md:py-0.5 md:pr-3">
-                {weekdayAndDay(day)}
+              <th
+                scope="row"
+                className="px-5 py-2.5 text-left font-semibold max-md:block max-md:py-0.5 md:pr-3"
+              >
+                <span className="block whitespace-nowrap">{weekdayAndNumber(day)}</span>
+                <span className="block font-normal wrap-anywhere">{shift.name}</span>
               </th>
-              <td className="px-5 py-2.5 max-md:block max-md:py-0.5 md:px-3">{shift.name}</td>
               <Cell label="Planned">
                 {people
                   .filter(({ planned }) => planned)

@@ -191,6 +191,9 @@ export function staffRoutes(store: Store): Routes {
     if (accountId && store.staff.some((other) => other.accountId === accountId)) {
       fields.reject('accountId', 'This account is already linked to another staff member.')
     }
+    if (accountId && person?.separationDate) {
+      fields.reject('accountId', 'A separated staff member cannot be given an account.')
+    }
 
     return accountId
   }

@@ -255,7 +255,10 @@ export type RequirementRule =
   | { type: 'every'; period: CalendarPeriod }
   /** Again so many days after it was last done. The first time counts from the start. */
   | { type: 'after_last'; days: number; firstDays: number }
-  /** Follows the expiry date of a certification on the staff record. */
+  /**
+   * Follows a certification on the staff record: once, 30 days after the start, then on the
+   * expiry date of each one recorded. A person marks each entry done (D-069).
+   */
   | { type: 'until_expiry'; certificationTypeId: string }
   /** The same day every year. */
   | { type: 'yearly'; month: number; day: number }
@@ -321,6 +324,15 @@ export interface Completion {
 
 export type CompletionVoidReason = 'by_mistake' | 'wrong_day' | 'wrong_proof'
 
+/** A certificate on the staff record, as an entry about one names it. */
+export interface CertificateOnRecord {
+  id: string
+  type: Named
+  /** The effective date. null when none was recorded. */
+  issuedOn: string | null
+  expiresOn: string
+}
+
 /** Marked done, then taken back. It is kept. */
 export interface VoidedCompletion extends Completion {
   voidReason: CompletionVoidReason
@@ -338,8 +350,16 @@ export interface Obligation extends ObligationSummary {
   restricted: boolean
   documents: StoredDocument[]
   notes: ObligationNote[]
-  /** null while it is open, and when a newer certificate is what made it done. */
+  /**
+   * Who marked it done, and when. null while it is open. Only a person marks an entry done,
+   * also one about a certificate: recording a newer one closes nothing (D-069).
+   */
   completion: Completion | null
+  /**
+   * For an item that follows a certificate: the newer one on the staff record, which it can be
+   * marked done with. Without one it can't be. null for other items.
+   */
+  newerCertificate: CertificateOnRecord | null
   voidedCompletions: VoidedCompletion[]
   /** The drills recorded for this shift and this period. */
   drills: DrillSummary[]
@@ -449,6 +469,7 @@ export interface ScheduledShift {
   caregivers: number
   /** Whether one of them has a current certificate of the kind each shift needs, such as CPR. */
   hasCertificate: boolean
+  /** Residents there that day with nobody to look after them. Not those at the hospital. */
   residentsWithoutCaregiver: number
 }
 
@@ -464,6 +485,8 @@ export interface ShiftResident {
   resident: ResidentName
   /** "Room 2, bed 1". null when they have no room yet. */
   room: string | null
+  /** At the hospital on that day, since this day. They need no caregiver, and have none. */
+  atHospitalSince: string | null
   shiftAssignmentId: string | null
 }
 
@@ -699,6 +722,8 @@ export interface TrainingSummary {
   name: string
   heldOn: string
   hours: number
+  /** What it covered, on one short line. */
+  content: string
   delivery: TrainingDelivery
   participantCount: number
 }
@@ -792,6 +817,11 @@ export interface HouseStatusRecord extends HouseStatusSummary {
 }
 
 export type NewHouseStatus = Omit<HouseStatusSummary, 'id'>
+
+/** A location closed today, for good or for a while. */
+export interface HouseClosure extends HouseStatusSummary {
+  facility: Named
+}
 
 export interface HouseStatuses {
   /** Latest first. The first one that has started is where the house stands. */

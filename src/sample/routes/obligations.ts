@@ -117,6 +117,15 @@ export function obligationRoutes(store: Store): Routes {
               writtenBy: authorOf(store, writtenById),
             })),
       completion: entry.completion && !restricted ? completionView(entry.completion) : null,
+      newerCertificate:
+        entry.newer && !restricted
+          ? {
+              id: entry.newer.id,
+              type: named(store.certificationTypes, entry.newer.typeId),
+              issuedOn: entry.newer.issuedOn,
+              expiresOn: entry.newer.expiresOn!,
+            }
+          : null,
       voidedCompletions: restricted
         ? []
         : store.completions.flatMap((row) =>
@@ -219,8 +228,9 @@ export function obligationRoutes(store: Store): Routes {
       const fields = new Fields(call.body)
       const doneOn = fields.day('doneOn')
       if (doneOn > today()) fields.reject('doneOn', 'The day it was done cannot be after today.')
-      if (entry.requirement.rule.type === 'until_expiry') {
-        fields.reject('doneOn', 'Add the new certificate to the staff record instead.')
+      // Otherwise no later expiry date would be followed (D-069).
+      if (entry.requirement.rule.type === 'until_expiry' && entry.newer === null) {
+        fields.reject('doneOn', 'Record the newer certificate on the staff record first.')
       }
       if (entry.doneOn !== null) fields.reject('doneOn', 'This is marked done already.')
       fields.check()
