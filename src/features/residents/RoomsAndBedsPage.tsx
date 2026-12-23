@@ -8,8 +8,8 @@ import { HouseFilter } from '@/components/HouseFilter'
 import { PageTop } from '@/components/PageTop'
 import { DayStepper } from '@/components/Stepper'
 import { Tag } from '@/components/Tag'
+import { buttonVariants } from '@/components/ui/button'
 import { cardClassName } from '@/components/ui/card'
-import { inlineLinkClassName } from '@/components/ui/control'
 import { isFree } from '@/lib/beds'
 import { useChoices } from '@/hooks/useChoices'
 import { useLoad } from '@/hooks/useLoad'
@@ -80,22 +80,7 @@ function HouseRooms({ occupancy }: { occupancy: Occupancy }) {
           {`${count(beds.length, 'bed')}, ${free === 0 ? 'none' : free} free`}
         </p>
       </div>
-      {withoutRoom.length > 0 && (
-        <p className="rounded-lg border bg-muted px-5 py-4">
-          No room yet:{' '}
-          {withoutRoom.map((resident, index) => (
-            <span key={resident.id}>
-              {index > 0 && ', '}
-              <Link
-                to={`/residents/${resident.id}`}
-                className={cn(inlineLinkClassName, 'font-semibold')}
-              >
-                {calledName(resident)}
-              </Link>
-            </span>
-          ))}
-        </p>
-      )}
+      {withoutRoom.length > 0 && <WithoutRoom residents={withoutRoom} />}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {rooms.map((room) => (
           <li key={room.id} className={cn(cardClassName, 'overflow-clip')}>
@@ -104,6 +89,29 @@ function HouseRooms({ occupancy }: { occupancy: Occupancy }) {
         ))}
       </ul>
     </section>
+  )
+}
+
+/** Each name is a box of its own, so a tap between two lines never opens someone else. */
+function WithoutRoom({ residents }: { residents: Occupancy['withoutRoom'] }) {
+  const id = useId()
+
+  return (
+    <div className="space-y-2 rounded-lg border bg-muted px-5 py-4">
+      <p id={id}>No room yet</p>
+      <ul aria-labelledby={id} className="flex flex-wrap gap-2">
+        {residents.map((resident) => (
+          <li key={resident.id} className="flex max-w-full">
+            <Link
+              to={`/residents/${resident.id}`}
+              className={cn(buttonVariants({ variant: 'outline' }), 'min-w-0 shrink px-4 text-left')}
+            >
+              <span className="min-w-0 wrap-anywhere">{calledName(resident)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

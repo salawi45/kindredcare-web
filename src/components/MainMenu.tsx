@@ -62,7 +62,7 @@ export function MainMenu() {
       aria-label="Main"
       className="border-sidebar-border bg-sidebar text-sidebar-foreground max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t md:border-r print:hidden"
     >
-      <ul className="grid max-md:auto-cols-fr max-md:grid-flow-col max-md:py-1 md:sticky md:top-0 md:max-h-dvh md:gap-1.5 md:overflow-y-auto md:px-1.5 md:py-4">
+      <ul className="grid max-md:auto-cols-fr max-md:grid-flow-col max-md:py-1 md:sticky md:top-(--top-bar) md:max-h-[calc(100dvh-var(--top-bar))] md:gap-1.5 md:overflow-y-auto md:px-1.5 md:py-4 md:short:gap-1 md:short:py-2">
         {entries.map((entry) => (
           <li key={entry.path} className={cn(more.includes(entry) && 'max-md:hidden')}>
             <NavLink to={entry.path} className={entryClassName}>
@@ -83,7 +83,7 @@ export function MainMenu() {
 
 function EntryIcon({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="grid h-8 w-14 place-items-center rounded-lg group-hover:bg-sidebar-accent group-aria-[current=page]:bg-sidebar-primary group-aria-[current=page]:text-sidebar-primary-foreground md:h-10">
+    <span className="grid h-8 w-14 place-items-center rounded-lg group-hover:bg-sidebar-accent group-aria-[current=page]:bg-sidebar-primary group-aria-[current=page]:text-sidebar-primary-foreground md:h-10 md:short:h-8">
       <Icon aria-hidden className="size-6" />
     </span>
   )

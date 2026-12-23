@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { NOTE_RULE } from '@/features/residents/words'
 import { isRestricted } from '@/sample/views'
@@ -36,7 +36,7 @@ describe.each(['administrator', 'agent'] as const)('as an %s', (role) => {
       const heading = await screen.findByRole('heading', { level: 1 })
       await waitFor(() => expect(screen.queryByText(/^Loading/)).not.toBeInTheDocument())
 
-      expect(screen.getByText('Sample data')).toBeVisible()
+      expect(within(screen.getByRole('banner')).getByText('Sample data')).toBeVisible()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
       if (role === 'agent' && route.administratorsOnly) {
@@ -76,5 +76,5 @@ test('opens signed in, with the tag, and starts again after signing out', async 
   await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
   expect(await screen.findByRole('button', { name: /agent@example\.test \(Agent\)/ })).toBeVisible()
-  expect(screen.getByText('Sample data')).toBeVisible()
+  expect(within(screen.getByRole('banner')).getByText('Sample data')).toBeVisible()
 })

@@ -4,6 +4,8 @@
 @import "@fontsource-variable/nunito-sans";
 
 @custom-variant dark (&:is(.dark *));
+/* A tablet on its side: too low for the whole menu at its usual spacing. */
+@custom-variant short (@media (height < 53rem));
 
 @theme inline {
     --font-heading: var(--font-sans);
@@ -65,6 +67,13 @@
     --text-size: 112.5%;
     /* In px on purpose: a thumb does not scale with the text. */
     --touch: 56px;
+    /* The top bar stays in view, so what sticks or scrolls under it needs its height: a
+       control, then its space and line. */
+    --top-bar: calc(var(--touch) + 0.75rem + 1px);
+    /* On a phone, room for the name over the "Sample data" tag too. */
+    @variant max-md {
+        --top-bar: calc(max(var(--touch), 3rem + 2px) + 0.75rem + 1px);
+    }
 }
 
 @media (pointer: fine) and (not (any-pointer: coarse)) {
@@ -152,8 +161,9 @@
   html {
     @apply font-sans;
     font-size: var(--text-size);
-    /* Whatever takes the focus is scrolled clear of the screen's edge, outline included. */
-    scroll-padding-block: 0.5rem;
+    /* Whatever takes the focus is scrolled clear of the top bar and of the screen's edge,
+       outline included. */
+    scroll-padding-block: calc(var(--top-bar) + 0.5rem) 0.5rem;
     /* On a phone the menu is a bar that stays at the bottom. More than the bar's height. */
     @variant max-md {
       scroll-padding-bottom: 6rem;
